@@ -67,7 +67,7 @@
             <div class="text-center mb-5">
                 <div class="flex items-center justify-center gap-2 mb-2">
                     <span class="inline-block bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-black px-3 py-1 rounded-full">CORPORATE WARS - 企業陣取り経営SLG</span>
-                    <span class="inline-block bg-slate-800 text-sky-300 border border-sky-500/40 text-xs font-black px-2.5 py-1 rounded-full">Ver. 1.31.0</span>
+                    <span class="inline-block bg-slate-800 text-sky-300 border border-sky-500/40 text-xs font-black px-2.5 py-1 rounded-full">Ver. 1.32.0</span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">🏢 代表取締役社長 就任設定</h1>
                 <p class="text-xs sm:text-sm text-slate-300 mt-1">社長名と初期経営タイプ（5候補から1つ）を選択して会社を設立してください。</p>
@@ -122,7 +122,7 @@
                         🚩 <span id="hdr-stage">STAGE 1 / 15</span>
                     </div>
                 </div>
-                <span class="text-[10px] font-black text-sky-300 bg-slate-800/90 border border-sky-500/40 px-2.5 py-0.5 rounded-md">Ver. 1.31.0</span>
+                <span class="text-[10px] font-black text-sky-300 bg-slate-800/90 border border-sky-500/40 px-2.5 py-0.5 rounded-md">Ver. 1.32.0</span>
             </div>
 
             <!-- 2行目：財務・企業成長・組織・APステータス -->
@@ -747,6 +747,7 @@
                     headhuntCooldown: 0, // ヘッドハンティングクールダウン
                     aotagariCooldown: 0, // 学生青田買いクールダウン
                     lastLoanTurn: null, // 直近で融資を受けたターン
+                    lastSabotageTurn: null, // 直近で他社愛社心低下工作を実行したターン
                     hackingDefenseActive: false, // ハッキング防御（敵の攻撃を一度防ぐ）
                     deptLevels: { SALES: 1, ACCOUNT: 1, GENERAL: 1, HR: 1, PR: 0, IT: 0, RND: 0 },
                     employees: [],
@@ -837,6 +838,7 @@
                 this.player.headhuntCooldown = 0;
                 this.player.aotagariCooldown = 0;
                 this.player.lastLoanTurn = null;
+                this.player.lastSabotageTurn = null;
                 this.player.hackingDefenseActive = false;
                 this.enemy.hackingDefenseActive = false;
 
@@ -885,6 +887,7 @@
                 this.player.headhuntCooldown = 0;
                 this.player.aotagariCooldown = 0;
                 this.player.lastLoanTurn = null;
+                this.player.lastSabotageTurn = null;
                 this.player.hackingDefenseActive = false;
                 this.player.activeAds = [];
                 this.pendingHire = null;
@@ -1662,12 +1665,16 @@
             }
 
             actionSabotageEnemyLoyaltyAll() {
+                if (this.player.lastSabotageTurn === this.turn) {
+                    return ui.log('⚠️ 他社愛社心低下メニューは1ターンに1度しか実行できません（次のターン以降に再実行可能です）。', 'text-amber-400');
+                }
                 if (this.player.ap <= 0) return ui.log('⚠️ 行動力（AP）が不足しています。', 'text-amber-400');
                 if (this.player.funds < 450) return ui.log('⚠️ 工作資金（450万円）が不足しています。', 'text-rose-400');
                 if (this.enemy.employees.length === 0) return ui.log('⚠️ 対象となる他社社員がいません。', 'text-amber-400');
 
                 this.player.ap -= 1;
                 this.player.funds -= 450;
+                this.player.lastSabotageTurn = this.turn;
 
                 const charmFactor = Math.max(0.6, this.player.charm / 55);
                 const genEmps = this.getDeptEmployees('GENERAL', 'PLAYER');
@@ -1698,6 +1705,9 @@
             }
 
             actionSabotageEnemyLoyaltySingle(enemyEmpId) {
+                if (this.player.lastSabotageTurn === this.turn) {
+                    return ui.log('⚠️ 他社愛社心低下メニューは1ターンに1度しか実行できません（次のターン以降に再実行可能です）。', 'text-amber-400');
+                }
                 if (this.player.ap <= 0) return ui.log('⚠️ 行動力（AP）が不足しています。', 'text-amber-400');
                 if (this.player.funds < 350) return ui.log('⚠️ 工作資金（350万円）が不足しています。', 'text-rose-400');
 
@@ -1706,6 +1716,7 @@
 
                 this.player.ap -= 1;
                 this.player.funds -= 350;
+                this.player.lastSabotageTurn = this.turn;
 
                 const charmFactor = Math.max(0.7, this.player.charm / 50);
                 const genEmps = this.getDeptEmployees('GENERAL', 'PLAYER');
@@ -4034,19 +4045,25 @@
                         </div>
                     `;
                 } else if (this.hrSubTab === 'SABOTAGE') {
+                    const sabotagedThisTurn = game.player.lastSabotageTurn === game.turn;
                     body.innerHTML = `
                         <div class="space-y-3">
+                            ${sabotagedThisTurn ? `
+                                <div class="bg-amber-950/70 border border-amber-500/70 rounded-xl p-2.5 text-xs font-black text-amber-300">
+                                    ⏳ 今ターンの他社愛社心低下工作は実行済みです（1ターンに1度まで／次のターン以降に再実行可能です）。
+                                </div>
+                            ` : ''}
                             <div class="bg-rose-950/40 border border-rose-500/40 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
                                 <div class="text-xs">
                                     <div class="font-black text-rose-300">🌐 他社全体・愛社心低下工作（現在自社魅力：${game.player.charm}）</div>
-                                    <p class="text-[11px] text-slate-300 mt-0.5">ライバル社の複数社員（ランダム）の愛社心を同時に低下させます。低下量は自社の魅力値に応じて増加します。</p>
+                                    <p class="text-[11px] text-slate-300 mt-0.5">ライバル社の複数社員（ランダム）の愛社心を同時に低下させます。低下量は自社の魅力値に応じて増加します（1ターン1回限定）。</p>
                                 </div>
-                                <button onclick="game.actionSabotageEnemyLoyaltyAll()" ${ap <= 0 || funds < 450 || game.enemy.employees.length === 0 ? 'disabled' : ''} class="btn-game bg-rose-600 hover:bg-rose-500 text-white font-black px-4 py-2 rounded-xl text-xs shrink-0">
-                                    📉 他社全体へ工作実行 (450万円 / AP1)
+                                <button onclick="game.actionSabotageEnemyLoyaltyAll()" ${sabotagedThisTurn || ap <= 0 || funds < 450 || game.enemy.employees.length === 0 ? 'disabled' : ''} class="btn-game bg-rose-600 hover:bg-rose-500 text-white font-black px-4 py-2 rounded-xl text-xs shrink-0">
+                                    ${sabotagedThisTurn ? '⏳ 本ターン実行済' : '📉 他社全体へ工作実行 (450万円 / AP1)'}
                                 </button>
                             </div>
 
-                            <div class="text-xs font-black text-amber-300">🎯 個人対象・愛社心低下工作（全体工作より高効果・自社魅力 ${game.player.charm} で効果変動）</div>
+                            <div class="text-xs font-black text-amber-300">🎯 個人対象・愛社心低下工作（全体工作より高効果・自社魅力 ${game.player.charm} で効果変動・1ターン1回限定）</div>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                                 ${game.enemy.employees.map(emp => {
                                     const dept = DEPT_MASTER[emp.deptId];
@@ -4059,8 +4076,8 @@
                                                     <div class="text-[11px] text-slate-300">現在愛社心：<b class="${emp.loyalty <= 40 ? 'text-amber-300' : 'text-white'}">${emp.loyalty}%</b> ${emp.loyalty <= 40 ? '<span class="text-[10px] bg-purple-600 text-white px-1.5 py-0.2 rounded ml-1">引き抜き圏内</span>' : ''}</div>
                                                 </div>
                                             </div>
-                                            <button onclick="game.actionSabotageEnemyLoyaltySingle('${emp.id}')" ${ap <= 0 || funds < 350 ? 'disabled' : ''} class="btn-game bg-rose-700 hover:bg-rose-600 text-white font-black px-3 py-1.5 rounded-lg text-[11px] shrink-0">
-                                                🎯 個人工作 (350万/AP1)
+                                            <button onclick="game.actionSabotageEnemyLoyaltySingle('${emp.id}')" ${sabotagedThisTurn || ap <= 0 || funds < 350 ? 'disabled' : ''} class="btn-game bg-rose-700 hover:bg-rose-600 text-white font-black px-3 py-1.5 rounded-lg text-[11px] shrink-0">
+                                                ${sabotagedThisTurn ? '⏳ 本ターン済' : '🎯 個人工作 (350万/AP1)'}
                                             </button>
                                         </div>
                                     `;
