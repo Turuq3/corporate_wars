@@ -67,7 +67,7 @@
             <div class="text-center mb-5">
                 <div class="flex items-center justify-center gap-2 mb-2">
                     <span class="inline-block bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-black px-3 py-1 rounded-full">CORPORATE WARS - 企業陣取り経営SLG</span>
-                    <span class="inline-block bg-slate-800 text-sky-300 border border-sky-500/40 text-xs font-black px-2.5 py-1 rounded-full">Ver. 1.19.0</span>
+                    <span class="inline-block bg-slate-800 text-sky-300 border border-sky-500/40 text-xs font-black px-2.5 py-1 rounded-full">Ver. 1.26.0</span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">🏢 代表取締役社長 就任設定</h1>
                 <p class="text-xs sm:text-sm text-slate-300 mt-1">社長名と初期経営タイプ（5候補から1つ）を選択して会社を設立してください。</p>
@@ -93,40 +93,49 @@
             <div id="president-presets-container" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 mb-6 max-h-[50vh] overflow-y-auto custom-scroll pr-1"></div>
 
             <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-slate-800">
-                <button onclick="ui.openSaveModal('LOAD')" class="w-full sm:w-auto btn-game bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/40 font-bold px-4 py-2.5 rounded-xl text-xs">
-                    <i class="fa-solid fa-folder-open mr-1.5"></i>セーブデータから再開（LOAD）
+                <button onclick="ui.openSaveModal('LOAD')" class="w-full sm:w-auto btn-game bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-600 font-bold px-4 py-2.5 rounded-xl text-xs">
+                    📂 セーブデータから再開
                 </button>
                 <button onclick="game.confirmStartGame()" class="w-full sm:w-auto btn-game bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black px-8 py-3 rounded-xl text-sm shadow-lg">
-                    <i class="fa-solid fa-rocket mr-1.5"></i>この条件で社長に就任する！
+                    🚀 この条件で社長就任＆会社設立
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- トップステータスバー -->
+    <!-- トップステータスバー（内容別4行整理レイアウト） -->
     <header class="bg-slate-900/95 border-b border-slate-800 px-3 py-2 sticky top-0 z-30 shadow-md">
-        <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-                <div class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white font-black px-2.5 py-1 rounded-xl text-xs sm:text-sm shadow">
-                    🏢 <span id="hdr-comp-name">アーク・イノベーション</span>
+        <div class="max-w-[1600px] mx-auto flex flex-col gap-1.5">
+            <!-- 1行目：企業・社長・年月・バージョン -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-slate-800/80">
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white font-black px-2.5 py-1 rounded-xl text-xs sm:text-sm shadow">
+                        🏢 <span id="hdr-comp-name">アーク・イノベーション</span>
+                    </div>
+                    <div class="text-xs font-bold text-amber-300 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700">
+                        👑 <span id="hdr-pres-name">天海 翔太社長</span>
+                    </div>
+                    <div class="text-xs font-black bg-indigo-950/90 text-indigo-200 border border-indigo-500/40 px-2.5 py-1 rounded-lg">
+                        📅 <span id="hdr-date">1年目 4月 (1T)</span>
+                    </div>
                 </div>
-                <span class="text-[10px] font-black text-sky-300 bg-slate-800/90 border border-sky-500/40 px-2 py-0.5 rounded-md">Ver. 1.19.0</span>
-                <div class="text-xs font-bold text-amber-300 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700">
-                    <span id="hdr-pres-name">天海 翔太社長</span>
+                <span class="text-[10px] font-black text-sky-300 bg-slate-800/90 border border-sky-500/40 px-2.5 py-0.5 rounded-md">Ver. 1.25.1</span>
+            </div>
+                    <div class="text-xs font-bold text-amber-300 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700">
+                        👑 <span id="hdr-pres-name">天海 翔太社長</span>
+                    </div>
+                    <div class="text-xs font-black bg-indigo-950/90 text-indigo-200 border border-indigo-500/40 px-2.5 py-1 rounded-lg">
+                        📅 <span id="hdr-date">1年目 4月 (1T)</span>
+                    </div>
+                    <div class="text-xs font-black bg-amber-950/90 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-lg">
+                        🚩 <span id="hdr-stage">STAGE 1 / 15</span>
+                    </div>
                 </div>
-                <div class="text-xs font-black bg-indigo-950/90 text-indigo-200 border border-indigo-500/40 px-2.5 py-1 rounded-lg">
-                    <span id="hdr-date">1年目 4月 (1T)</span>
-                </div>
-                <!-- ハッキング防御中ステータスバッジ -->
-                <div id="hdr-hack-shield" class="hidden text-xs font-black bg-cyan-950/90 text-cyan-200 border border-cyan-400 px-2.5 py-1 rounded-lg shadow animate-pulse">
-                    🛡️ ハッキング防御展開中
-                </div>
+                <span class="text-[10px] font-black text-sky-300 bg-slate-800/90 border border-sky-500/40 px-2.5 py-0.5 rounded-md">Ver. 1.26.0</span>
             </div>
 
-            <!-- 採用開催ターン自動出現ボタン -->
-            <div id="hdr-recruit-alert" class="hidden"></div>
-
-            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
+            <!-- 2行目：財務・企業成長・組織・APステータス -->
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs pb-1 border-b border-slate-800/80">
                 <div class="bg-slate-800 border border-slate-700 px-2.5 py-1 rounded-lg font-bold">
                     💰 資産: <span id="hdr-funds" class="text-emerald-400 font-black">5,000万円</span>
                 </div>
@@ -148,22 +157,39 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-1.5">
-                <button onclick="ui.openBankModal()" class="btn-game bg-emerald-700 hover:bg-emerald-600 text-white font-bold px-2.5 py-1.5 rounded-lg text-xs">
-                    🏦 銀行融資
-                </button>
-                <button onclick="ui.openSaveModal('SAVE')" class="btn-game bg-slate-700 hover:bg-slate-600 text-white font-bold px-2.5 py-1.5 rounded-lg text-xs">
-                    💾 SAVE
-                </button>
-                <button onclick="ui.openSaveModal('LOAD')" class="btn-game bg-slate-700 hover:bg-slate-600 text-sky-300 font-bold px-2.5 py-1.5 rounded-lg text-xs">
-                    📂 LOAD
-                </button>
-                <button onclick="ui.openHelpModal()" class="btn-game bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 font-bold px-2.5 py-1.5 rounded-lg text-xs">
-                    ❓ ガイド
-                </button>
-                <button id="btn-end-turn" onclick="game.endTurn()" class="btn-game bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-black px-3.5 py-1.5 rounded-lg text-xs shadow">
+            <!-- 3行目：システム・進行操作メニュー -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-slate-800/80">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button onclick="ui.openBankModal()" class="btn-game bg-emerald-700 hover:bg-emerald-600 text-white font-bold px-2.5 py-1 rounded-lg text-xs">
+                        🏦 銀行融資
+                    </button>
+                    <button onclick="ui.openSaveModal('SAVE')" class="btn-game bg-slate-700 hover:bg-slate-600 text-white font-bold px-2.5 py-1 rounded-lg text-xs">
+                        💾 SAVE
+                    </button>
+                    <button onclick="ui.openSaveModal('LOAD')" class="btn-game bg-slate-700 hover:bg-slate-600 text-sky-300 font-bold px-2.5 py-1 rounded-lg text-xs">
+                        📂 LOAD
+                    </button>
+                    <button onclick="ui.openHelpModal()" class="btn-game bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 font-bold px-2.5 py-1 rounded-lg text-xs">
+                        ❓ ガイド
+                    </button>
+                </div>
+                <button id="btn-end-turn" onclick="game.endTurn()" class="btn-game bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-black px-4 py-1 rounded-lg text-xs shadow">
                     ⏭️ ターン終了
                 </button>
+            </div>
+
+            <!-- 4行目：発生中イベント・特別状態通知バー（採用・ヘッドハンティング・防衛・警報） -->
+            <div class="flex flex-wrap items-center gap-2 min-h-[26px]">
+                <span class="text-[10px] font-black text-slate-400">📣 進行中通知:</span>
+                <div id="hdr-recruit-alert" class="hidden"></div>
+                <div id="hdr-headhunt-alert" class="hidden"></div>
+                <div id="hdr-hack-shield" class="hidden text-xs font-black bg-cyan-950/90 text-cyan-200 border border-cyan-400 px-2.5 py-0.5 rounded-lg shadow animate-pulse">
+                    🛡️ ハッキング防御展開中
+                </div>
+                <div id="hdr-strike-alert" class="hidden text-xs font-black bg-rose-950/95 text-rose-200 border border-rose-500 px-2.5 py-0.5 rounded-lg shadow animate-pulse">
+                    🚨 ストライキ発生中(売上半減)
+                </div>
+                <span id="hdr-no-alerts" class="text-[11px] text-slate-500">現在特別な通知・保留中の採用案件はありません</span>
             </div>
         </div>
     </header>
@@ -444,9 +470,11 @@
             <h2 id="gameover-title" class="text-2xl font-black text-amber-300 mb-2">完全勝利！</h2>
             <p id="gameover-reason" class="text-sm text-slate-200 mb-4"></p>
             <div id="gameover-stats" class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs text-left space-y-1.5 mb-5"></div>
-            <button onclick="location.reload()" class="btn-game bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black px-8 py-3 rounded-xl text-sm">
-                🔄 新しい経営を始める
-            </button>
+            <div id="gameover-actions" class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                <button onclick="location.reload()" class="btn-game bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black px-8 py-3 rounded-xl text-sm">
+                    🔄 新しい経営を始める
+                </button>
+            </div>
         </div>
     </div>
 
@@ -473,7 +501,8 @@
         // ==========================================
         // マスターデータ定義
         // ==========================================
-        const MAP_RADIUS = 9; // 半径9 = 全271ヘックス
+        const BASE_MAP_RADIUS = 9; // ステージ1基準半径9 = 全271ヘックス（ステージ進行ごとに拡大）
+        const MAX_STAGE = 15;
         const HEX_SIZE = 32;
 
         const STAT_KEYS = ['negotiation', 'calculation', 'inspiration', 'pc', 'charm', 'leadership', 'presentation'];
@@ -659,6 +688,8 @@
         // ==========================================
         class CorporateWarsGame {
             constructor() {
+                this.stage = 1;
+                this.mapRadius = BASE_MAP_RADIUS;
                 this.turn = 1;
                 this.year = 1;
                 this.month = 4; // 4月スタート
@@ -682,6 +713,7 @@
                     strikeTurns: 0,
                     headhuntCooldown: 0, // ヘッドハンティングクールダウン
                     aotagariCooldown: 0, // 学生青田買いクールダウン
+                    lastLoanTurn: null, // 直近で融資を受けたターン
                     hackingDefenseActive: false, // ハッキング防御（敵の攻撃を一度防ぐ）
                     deptLevels: { SALES: 1, ACCOUNT: 1, GENERAL: 1, HR: 1, PR: 0, IT: 0, RND: 0 },
                     employees: [],
@@ -763,16 +795,19 @@
             }
 
             startNewGame() {
+                this.stage = 1;
+                this.mapRadius = BASE_MAP_RADIUS;
                 this.turn = 1;
                 this.year = 1;
                 this.month = 4;
                 this.gameOver = false;
                 this.player.headhuntCooldown = 0;
                 this.player.aotagariCooldown = 0;
+                this.player.lastLoanTurn = null;
                 this.player.hackingDefenseActive = false;
                 this.enemy.hackingDefenseActive = false;
 
-                this.generateMap();
+                this.generateMap(this.mapRadius);
 
                 // 初期社員4名（営業・経理・総務・人事 各1名）
                 this.player.employees = [
@@ -794,8 +829,93 @@
 
                 ui.resetMapView();
                 ui.updateAll();
-                ui.log(`🎉 「${this.player.compName}」設立！${this.player.presName}社長が就任しました。`, 'text-amber-300 font-black');
+                ui.log(`🎉 【STAGE 1/${MAX_STAGE}】「${this.player.compName}」設立！${this.player.presName}社長が就任しました。`, 'text-amber-300 font-black');
                 ui.log(`🌸 1年目4月：新卒採用シーズン到来！上部バーまたは人事部から採用面接を実施できます。`, 'text-emerald-300 font-bold');
+            }
+
+            // 次ステージ開始（資産・社員・レベルを引き継ぎ、マップ拡大＆敵企業スケーリング）
+            advanceToNextStage() {
+                if (this.stage >= MAX_STAGE) return;
+
+                this.stage += 1;
+                this.mapRadius = BASE_MAP_RADIUS + Math.min(7, Math.floor((this.stage - 1) * 0.5) + (this.stage >= 2 ? 1 : 0));
+                this.gameOver = false;
+                this.turn = 1;
+                this.year = 1;
+                this.month = 4;
+
+                // プレイヤー状態の一時リセット（資産・社員・企業Lv・部門Lv・魅力・商品・融資は引き継ぎ）
+                const itBonus = (this.player.deptLevels.IT || 0) > 0 ? 1 : 0;
+                this.player.maxAp = 3 + itBonus;
+                this.player.ap = this.player.maxAp;
+                this.player.strikeTurns = 0;
+                this.player.headhuntCooldown = 0;
+                this.player.aotagariCooldown = 0;
+                this.player.lastLoanTurn = null;
+                this.player.hackingDefenseActive = false;
+                this.player.activeAds = [];
+                this.pendingHire = null;
+
+                // 在籍社員の入社ターン・昇進クールダウンを新ステージ基準に整合
+                this.player.employees.forEach(emp => {
+                    emp.hiredTurn = 0;
+                    emp.lastPromotedTurn = null;
+                });
+
+                // ライバル企業を自企業の8割資産・8割能力社員・同企業Lvに設定
+                const rivalTitles = [
+                    '黒崎ホールディングス', '帝都フィナンシャルG', '神崎グローバル商事', '龍王インダストリーズ',
+                    '鳳凰キャピタル', '北斗テクノロジー', '白銀リアルティ', '蒼穹エンタープライズ',
+                    '金剛コーポレーション', '雷神ホールディングス', '覇王グループ', '銀河コンツェルン',
+                    '天帝フィナンシャル', '極星グローバル', '最終財閥・オリュンポス'
+                ];
+                this.enemy.compName = rivalTitles[(this.stage - 1) % rivalTitles.length];
+                this.enemy.presName = `第${this.stage}代総帥`;
+                this.enemy.funds = Math.max(4000, Math.round(this.player.funds * 0.8));
+                this.enemy.corpLv = this.player.corpLv;
+                this.enemy.corpExp = 0;
+                this.enemy.charm = Math.max(40, Math.round(this.player.charm * 0.8));
+                this.enemy.hackingDefenseActive = false;
+
+                STAT_KEYS.forEach(k => {
+                    this.enemy.presStats[k] = Math.max(70, Math.round((this.player.presStats[k] || 100) * 0.8));
+                });
+
+                // 敵の稼働部門レベルを自企業に準拠して設定
+                Object.keys(DEPT_MASTER).forEach(dId => {
+                    this.enemy.deptLevels[dId] = (this.player.deptLevels[dId] || 0) > 0 ? Math.max(1, this.player.deptLevels[dId]) : 0;
+                });
+
+                // 敵社員は自企業社員の8割程度の人数・8割程度の能力で編成
+                const activeEnemyDepts = Object.keys(DEPT_MASTER).filter(d => (this.enemy.deptLevels[d] || 0) > 0);
+                const sortedPlayerEmps = [...this.player.employees].sort((a, b) => b.lv - a.lv);
+                const targetEnemyCount = Math.max(4, Math.min(sortedPlayerEmps.length, Math.max(4, Math.round(sortedPlayerEmps.length * 0.85))));
+                const newEnemyEmps = [];
+                for (let i = 0; i < targetEnemyCount; i++) {
+                    const refEmp = sortedPlayerEmps[i % sortedPlayerEmps.length];
+                    const deptId = activeEnemyDepts.includes(refEmp.deptId) ? refEmp.deptId : activeEnemyDepts[i % activeEnemyDepts.length];
+                    const cloned = this.createEmployee({
+                        deptId,
+                        age: refEmp.age,
+                        lv: Math.max(1, Math.round(refEmp.lv * 0.85))
+                    });
+                    STAT_KEYS.forEach(k => {
+                        cloned.stats[k] = Math.max(30, Math.round((refEmp.stats[k] || 60) * 0.8));
+                    });
+                    newEnemyEmps.push(cloned);
+                }
+                this.enemy.employees = newEnemyEmps;
+
+                // 拡大したヘックスマップを生成（プレイヤーの稼働済み部門も反映）
+                this.generateMap(this.mapRadius);
+
+                this.refreshBankOffers();
+                this.refreshRecruitCandidates('NEW_GRAD', true);
+
+                ui.closeModal('gameover-modal');
+                ui.resetMapView();
+                ui.updateAll();
+                ui.log(`🚀 【STAGE ${this.stage}/${MAX_STAGE}】新エリアへ進出！（全${this.hexes.length}ヘックス / 敵企業：${this.enemy.compName} Lv.${this.enemy.corpLv}）`, 'text-amber-300 font-black');
             }
 
             // 社員生成（通常30〜100、80超え1〜2項目）
@@ -863,34 +983,38 @@
                 };
             }
 
-            // マップ生成（全271ヘックスに空きなく配置）
-            generateMap() {
+            // マップ生成（半径radiusに応じた全ヘックスに空きなく配置）
+            generateMap(radius = BASE_MAP_RADIUS) {
                 this.hexes = [];
                 this.hexMap.clear();
 
+                const offset = Math.max(4, radius - 3);
+                const pLevels = this.player ? this.player.deptLevels : { PR: 0, IT: 0, RND: 0 };
+                const eLevels = this.enemy ? this.enemy.deptLevels : { PR: 0, IT: 0, RND: 0 };
+
                 const playerStarts = [
-                    { q: -6, r: 5, dept: 'SALES', active: true },
-                    { q: -5, r: 5, dept: 'ACCOUNT', active: true },
-                    { q: -6, r: 6, dept: 'GENERAL', active: true },
-                    { q: -5, r: 6, dept: 'HR', active: true },
-                    { q: -4, r: 5, dept: 'PR', active: false },
-                    { q: -4, r: 6, dept: 'IT', active: false },
-                    { q: -6, r: 4, dept: 'RND', active: false }
+                    { q: -offset, r: offset - 1, dept: 'SALES', active: true },
+                    { q: -(offset - 1), r: offset - 1, dept: 'ACCOUNT', active: true },
+                    { q: -offset, r: offset, dept: 'GENERAL', active: true },
+                    { q: -(offset - 1), r: offset, dept: 'HR', active: true },
+                    { q: -(offset - 2), r: offset - 1, dept: 'PR', active: (pLevels.PR || 0) > 0 },
+                    { q: -(offset - 2), r: offset, dept: 'IT', active: (pLevels.IT || 0) > 0 },
+                    { q: -offset, r: offset - 2, dept: 'RND', active: (pLevels.RND || 0) > 0 }
                 ];
                 const enemyStarts = [
-                    { q: 6, r: -5, dept: 'SALES', active: true },
-                    { q: 5, r: -5, dept: 'ACCOUNT', active: true },
-                    { q: 6, r: -6, dept: 'GENERAL', active: true },
-                    { q: 5, r: -6, dept: 'HR', active: true },
-                    { q: 4, r: -5, dept: 'PR', active: false },
-                    { q: 4, r: -6, dept: 'IT', active: false },
-                    { q: 6, r: -4, dept: 'RND', active: false }
+                    { q: offset, r: -(offset - 1), dept: 'SALES', active: true },
+                    { q: offset - 1, r: -(offset - 1), dept: 'ACCOUNT', active: true },
+                    { q: offset, r: -offset, dept: 'GENERAL', active: true },
+                    { q: offset - 1, r: -offset, dept: 'HR', active: true },
+                    { q: offset - 2, r: -(offset - 1), dept: 'PR', active: (eLevels.PR || 0) > 0 },
+                    { q: offset - 2, r: -offset, dept: 'IT', active: (eLevels.IT || 0) > 0 },
+                    { q: offset, r: -(offset - 2), dept: 'RND', active: (eLevels.RND || 0) > 0 }
                 ];
 
                 const coords = [];
-                for (let q = -MAP_RADIUS; q <= MAP_RADIUS; q++) {
-                    const r1 = Math.max(-MAP_RADIUS, -q - MAP_RADIUS);
-                    const r2 = Math.min(MAP_RADIUS, -q + MAP_RADIUS);
+                for (let q = -radius; q <= radius; q++) {
+                    const r1 = Math.max(-radius, -q - radius);
+                    const r2 = Math.min(radius, -q + radius);
                     for (let r = r1; r <= r2; r++) {
                         coords.push({ q, r });
                     }
@@ -1037,7 +1161,8 @@
                     ? this.player.products.reduce((s, p) => s + p.income, 0)
                     : 0;
 
-                const gross = Math.round(propIncome * accountBonus + prodIncome);
+                const strikeMult = (side === 'PLAYER' && (this.player.strikeTurns || 0) > 0) ? 0.5 : 1.0;
+                const gross = Math.round((propIncome * accountBonus + prodIncome) * strikeMult);
                 const salaries = corp.employees.reduce((s, e) => s + e.salary, 0);
                 return { gross, salaries, net: gross - salaries };
             }
@@ -1716,41 +1841,83 @@
                 this.recruitCandidates = list;
             }
 
-            evaluateCouncilVote(candidate, targetDeptId) {
-                const voters = [];
-                // 1. 社長（プレイヤー）
-                voters.push({ role: '代表取締役社長', name: this.player.presName, vote: true, comment: '最終承認' });
+            hasAvailableRecruitCandidates() {
+                if (this.recruitType === 'HEADHUNT' || this.recruitType === 'AOTAGARI') {
+                    return this.recruitCandidates.length > 0;
+                }
+                return this.isRegularRecruitMonth() && this.recruitCandidates.length > 0;
+            }
 
-                // 2. 人事部長（人事部の筆頭社員）
-                const hrEmps = this.getDeptEmployees('HR', 'PLAYER').sort((a, b) => this.getEffectiveStat(b, 'charm') - this.getEffectiveStat(a, 'charm'));
-                if (hrEmps[0]) {
+            evaluateCouncilVote(candidate, targetDeptId) {
+                const activeEmps = this.player.employees.filter(e => !e.overseasTurnsLeft || e.overseasTurnsLeft <= 0);
+                const mainStat = DEPT_MASTER[targetDeptId].mainStat;
+
+                // 副社長・常務・専務の各代表（上位役職から各1名選出）
+                const vpRep = activeEmps.filter(e => e.rank === 'VP').sort((a, b) => b.lv - a.lv)[0];
+                const managingRep = activeEmps.filter(e => e.rank === 'MANAGING').sort((a, b) => b.lv - a.lv)[0];
+                const seniorRep = activeEmps.filter(e => e.rank === 'SENIOR').sort((a, b) => b.lv - a.lv)[0];
+                const execReps = [vpRep, managingRep, seniorRep].filter(Boolean);
+
+                // 人事部長（人事部の筆頭社員）
+                const hrHead = this.getDeptEmployees('HR', 'PLAYER')
+                    .sort((a, b) => (b.lv * 100 + this.getEffectiveStat(b, 'charm')) - (a.lv * 100 + this.getEffectiveStat(a, 'charm')))[0];
+
+                // 1. 副社長・常務・専務がいずれも存在しない（社長と人事部長しかいない）場合は社長の専決
+                if (execReps.length === 0) {
+                    return {
+                        approved: true,
+                        isSoleDecision: true,
+                        yesCount: 1,
+                        total: 1,
+                        modeLabel: '👑 社長専決（役員不在のため社長権限で即決）',
+                        voters: [
+                            { role: '代表取締役社長', name: this.player.presName, vote: true, comment: '社長専決により採用決定' }
+                        ]
+                    };
+                }
+
+                // 社長＋在籍役員代表（VP / 常務 / 専務）のリスト構築
+                const voters = [
+                    { role: '代表取締役社長', name: this.player.presName, vote: true, comment: '採用賛成（最終起案）' }
+                ];
+
+                execReps.forEach(exec => {
+                    const val = candidate.stats[mainStat] || 50;
+                    const pass = val >= 55 || Math.random() < 0.65;
+                    voters.push({
+                        role: this.getRankLabel(exec.rank),
+                        name: exec.name,
+                        vote: pass,
+                        comment: pass ? `${DEPT_MASTER[targetDeptId].short}の戦力として期待` : '即戦力としてはやや力不足'
+                    });
+                });
+
+                // 2. 社長・副社長・常務・専務の4名が揃っている時、またはメンバーが偶数の時は人事部長を加えて奇数（5名または3名）にする
+                const needsHrHead = (execReps.length === 3) || (voters.length % 2 === 0);
+                let modeLabel = '';
+
+                if (needsHrHead && hrHead) {
                     const score = candidate.growth * 12 + candidate.stats.charm * 0.5 + randInt(0, 25);
                     voters.push({
-                        role: '人事部長代理',
-                        name: hrEmps[0].name,
+                        role: '人事部長',
+                        name: hrHead.name,
                         vote: score >= 62,
                         comment: score >= 62 ? '将来性・協調性ともに良好' : '社風との適合に懸念あり'
                     });
+                    modeLabel = execReps.length === 3
+                        ? '🏛️ 5名フル役員合議（社長・副社長・常務・専務・人事部長による多数決）'
+                        : `⚖️ ${voters.length}名合議（偶数調整のため人事部長が参加し奇数多数決）`;
+                } else {
+                    modeLabel = `⚖️ ${voters.length}名合議（奇数メンバーのため役員のみで多数決）`;
                 }
 
-                // 3. 専務・常務・副社長
-                this.player.employees
-                    .filter(e => ['SENIOR', 'MANAGING', 'VP'].includes(e.rank) && e.overseasTurnsLeft <= 0)
-                    .forEach(exec => {
-                        const mainStat = DEPT_MASTER[targetDeptId].mainStat;
-                        const val = candidate.stats[mainStat] || 50;
-                        const pass = val >= 55 || Math.random() < 0.65;
-                        voters.push({
-                            role: this.getRankLabel(exec.rank),
-                            name: exec.name,
-                            vote: pass,
-                            comment: pass ? `${DEPT_MASTER[targetDeptId].short}の戦力として期待` : '即戦力としてはやや力不足'
-                        });
-                    });
-
                 const yesCount = voters.filter(v => v.vote).length;
-                const approved = yesCount > voters.length / 2;
-                return { approved, yesCount, total: voters.length, voters };
+                // 万一人事部長不在で偶数になった場合は社長賛成のキャスティングボートで過半数判定
+                const approved = voters.length % 2 === 1
+                    ? yesCount > voters.length / 2
+                    : yesCount >= voters.length / 2;
+
+                return { approved, isSoleDecision: false, yesCount, total: voters.length, modeLabel, voters };
             }
 
             tryHireCandidate(candidateId, targetDeptId) {
@@ -1765,15 +1932,16 @@
                     return ui.log(`⚠️ ${DEPT_MASTER[targetDeptId].name}は定員（${deptCap}名）に達しています。別の部署を選ぶか定員増を行ってください。`, 'text-amber-400');
                 }
 
-                // 役員合議採決
+                // 役員合議・社長専決採決
                 const council = this.evaluateCouncilVote(cand, targetDeptId);
-                const summary = council.voters.map(v => `${v.role}(${v.name}): ${v.vote ? '⭕賛成' : '❌反対'} - ${v.comment}`).join('\n');
+                const voteLines = council.voters.map(v => `${v.role}(${v.name}): ${v.vote ? '⭕賛成' : '❌反対'} - ${v.comment}`).join('\n');
+                const summary = `【採決方式】${council.modeLabel}\n${voteLines}`;
 
                 if (!council.approved) {
                     this.recruitCandidates.splice(idx, 1);
                     this.rejectedCandidateIds.add(cand.id);
-                    ui.showEventModal('❌', `採用見送り（賛成${council.yesCount}/${council.total}）`, `役員合議の結果、「${cand.name}」の採用は見送りとなりました。\n\n${summary}`);
-                    ui.log(`❌ 役員合議により「${cand.name}」の採用は見送りとなりました。`, 'text-rose-400');
+                    ui.showEventModal('❌', `採用見送り（賛成${council.yesCount}/${council.total}）`, `採決の結果、「${cand.name}」の採用は見送りとなりました。\n\n${summary}`);
+                    ui.log(`❌ ${council.modeLabel}により「${cand.name}」の採用は見送りとなりました（賛成${council.yesCount}/${council.total}）。`, 'text-rose-400');
                     ui.openRecruitModal();
                     return;
                 }
@@ -1818,14 +1986,22 @@
 
                 this.player.employees.forEach(e => {
                     if (e.deptId === dismissed.deptId) {
-                        e.loyalty = Math.max(15, e.loyalty - 10);
+                        e.loyalty = Math.max(15, e.loyalty - 12);
                     }
                 });
+
+                const avgLoyalty = this.player.employees.length > 0
+                    ? this.player.employees.reduce((s, e) => s + e.loyalty, 0) / this.player.employees.length
+                    : 80;
+                if (avgLoyalty < 65 || Math.random() < 0.25) {
+                    this.player.strikeTurns = Math.max(this.player.strikeTurns || 0, 2);
+                    ui.log(`🚨 人員整理への反発により社内でストライキが発生しました！（2ターンの間、月次売上が半減します）`, 'text-rose-400 font-black');
+                }
 
                 const { candidate, targetDeptId, councilSummary } = this.pendingHire;
                 this.pendingHire = null;
                 ui.closeModal('dismissal-modal');
-                ui.log(`⚠️ 人員整理により「${dismissed.name}」を解雇しました（同部署の愛社心-10）。`, 'text-rose-400');
+                ui.log(`⚠️ 人員整理により「${dismissed.name}」を解雇しました（同部署の愛社心-12）。`, 'text-rose-400');
                 this.finalizeHire(candidate, targetDeptId, councilSummary);
             }
 
@@ -1910,11 +2086,15 @@
             takeBankLoan(offerId) {
                 const offer = this.bankOffers.find(o => o.id === offerId);
                 if (!offer) return;
+                if (this.player.lastLoanTurn === this.turn) {
+                    return ui.log('⚠️ 同一ターン内に繰り返し銀行融資を受けることはできません（次のターン以降に再申込可能です）。', 'text-amber-400');
+                }
                 if (this.player.loans.length >= 3) {
                     return ui.log('⚠️ 同時に契約できる融資は最大3件までです。', 'text-amber-400');
                 }
 
                 this.player.funds += offer.principal;
+                this.player.lastLoanTurn = this.turn;
                 this.player.loans.push({
                     id: 'loan_' + Date.now(),
                     label: offer.label,
@@ -2067,19 +2247,31 @@
                     this.enemy.employees = this.enemy.employees.filter(e => e.age < 60);
                 }
 
-                // クールダウン減少 & AP回復
+                // クールダウン・ストライキ減少 & AP回復
                 if (this.player.headhuntCooldown > 0) this.player.headhuntCooldown -= 1;
                 if (this.player.aotagariCooldown > 0) this.player.aotagariCooldown -= 1;
+                if ((this.player.strikeTurns || 0) > 0) {
+                    this.player.strikeTurns -= 1;
+                    if (this.player.strikeTurns === 0) {
+                        ui.log(`🕊️ 労使交渉が妥結し、社内のストライキが終結しました。`, 'text-emerald-300 font-bold');
+                    }
+                }
 
                 const itBonus = (this.player.deptLevels.IT || 0) > 0 ? 1 : 0;
                 this.player.maxAp = 3 + itBonus;
                 this.player.ap = this.player.maxAp;
 
-                // 定期採用シーズン更新（4月新卒・7/10/1月中途）
+                // 定期採用シーズン更新（4月新卒・7/10/1月中途、それ以外の月は定期採用候補をクリア）
                 if (this.isRegularRecruitMonth()) {
                     const rType = this.month === 4 ? 'NEW_GRAD' : 'MID_CAREER';
                     this.refreshRecruitCandidates(rType, true);
                     ui.log(`📢 ${this.year}年目${this.month}月：${this.month === 4 ? '新卒採用' : '中途採用'}の募集が開始されました！`, 'text-emerald-300 font-bold');
+                } else {
+                    if (this.recruitType === 'HEADHUNT' && this.recruitCandidates.length > 0) {
+                        ui.log(`⌛ ターン終了に伴い、保留中だったヘッドハンティング候補者との交渉期限が終了しました。`, 'text-slate-400');
+                    }
+                    this.recruitCandidates = [];
+                    this.recruitType = 'CLOSED';
                 }
 
                 this.checkVictoryDefeat();
@@ -2097,21 +2289,21 @@
                     const h = this.hexes.find(x => x.owner === 'ENEMY' && x.type === 'DEPT' && x.deptId === 'PR');
                     if (h) { h.deptActive = true; this.enemy.deptLevels.PR = 1; this.enemy.funds -= 600; }
                 }
-                if (this.enemy.corpLv >= 10 && (this.enemy.deptLevels.IT || 0) === 0 && this.enemy.funds >= 900) {
-                    const h = this.hexes.find(x => x.owner === 'ENEMY' && x.type === 'DEPT' && x.deptId === 'IT');
-                    if (h) { h.deptActive = true; this.enemy.deptLevels.IT = 1; this.enemy.funds -= 900; }
-                }
-                if (this.enemy.corpLv >= 15 && (this.enemy.deptLevels.RND || 0) === 0 && this.enemy.funds >= 1200) {
-                    const h = this.hexes.find(x => x.owner === 'ENEMY' && x.type === 'DEPT' && x.deptId === 'RND');
-                    if (h) { h.deptActive = true; this.enemy.deptLevels.RND = 1; this.enemy.funds -= 1200; }
-                }
-
-                // ライバル社の社員補充
-                if (this.isRegularRecruitMonth() && this.enemy.employees.length < this.getTotalCapacity('ENEMY')) {
-                    const activeDepts = Object.keys(DEPT_MASTER).filter(d => (this.enemy.deptLevels[d] || 0) > 0);
-                    const targetD = activeDepts[randInt(0, activeDepts.length - 1)];
-                    if (this.enemy.employees.filter(e => e.deptId === targetD).length < this.getDeptCapacity(targetD, 'ENEMY')) {
-                        this.enemy.employees.push(this.createEmployee({ deptId: targetD, boostStat: DEPT_MASTER[targetD].mainStat }));
+                // ライバル社の情報システム部サイバー攻撃（ハッキング防御判定付き）
+                if ((this.enemy.deptLevels.IT || 0) > 0 && this.enemy.funds >= 500 && Math.random() < 0.28) {
+                    this.enemy.funds -= 500;
+                    if (this.player.hackingDefenseActive) {
+                        this.player.hackingDefenseActive = false;
+                        ui.log(`🛡️ ハッキング防御発動！ライバル社からのサイバー攻撃を完全にブロックしました！`, 'text-cyan-300 font-black');
+                        return;
+                    }
+                    const playerDepts = this.hexes.filter(h => h.owner === 'PLAYER' && h.type === 'DEPT' && h.deptActive !== false);
+                    if (playerDepts.length > 0) {
+                        const targetDept = playerDepts[randInt(0, playerDepts.length - 1)];
+                        const dmg = randInt(25, 45);
+                        targetDept.hp = Math.max(15, targetDept.hp - dmg);
+                        ui.log(`💻⚠️ ライバル社のサイバー攻撃を受け、自社「${DEPT_MASTER[targetDept.deptId].name}」が ${dmg} ダメージを受けました！`, 'text-rose-400 font-bold');
+                        return;
                     }
                 }
 
@@ -2192,6 +2384,8 @@
         class GameUI {
             constructor() {
                 this.currentTab = 'products';
+                this.empSortKey = 'DEFAULT';
+                this.empSortDir = 'DESC';
                 this.selectedHexKey = '-6,5';
                 this.mapZoom = 1.0;
                 this.mapPanX = 0;
@@ -2200,6 +2394,7 @@
                 this.dragMoved = false;
                 this.dragStartX = 0;
                 this.dragStartY = 0;
+                this.lastTouchDist = null;
                 this.logs = [];
                 this.initMapControls();
             }
@@ -2207,6 +2402,9 @@
             initMapControls() {
                 const viewport = document.getElementById('map-viewport');
                 if (!viewport) return;
+
+                viewport.style.touchAction = 'none';
+                viewport.addEventListener('dragstart', (e) => e.preventDefault());
 
                 viewport.addEventListener('wheel', (e) => {
                     e.preventDefault();
@@ -2219,6 +2417,7 @@
 
                 viewport.addEventListener('mousedown', (e) => {
                     if (e.button !== 0) return;
+                    e.preventDefault();
                     this.isDragging = true;
                     this.dragMoved = false;
                     this.dragStartX = e.clientX - this.mapPanX;
@@ -2238,7 +2437,55 @@
                 });
 
                 window.addEventListener('mouseup', () => {
+                    if (!this.isDragging) return;
                     this.isDragging = false;
+                    setTimeout(() => { this.dragMoved = false; }, 30);
+                });
+
+                // タッチ端末でのドラッグ移動・ピンチズーム対応
+                viewport.addEventListener('touchstart', (e) => {
+                    if (e.touches.length === 1) {
+                        this.isDragging = true;
+                        this.dragMoved = false;
+                        this.dragStartX = e.touches[0].clientX - this.mapPanX;
+                        this.dragStartY = e.touches[0].clientY - this.mapPanY;
+                        this.lastTouchDist = null;
+                    } else if (e.touches.length === 2) {
+                        this.isDragging = false;
+                        const dx = e.touches[0].clientX - e.touches[1].clientX;
+                        const dy = e.touches[0].clientY - e.touches[1].clientY;
+                        this.lastTouchDist = Math.hypot(dx, dy);
+                    }
+                }, { passive: false });
+
+                viewport.addEventListener('touchmove', (e) => {
+                    e.preventDefault();
+                    if (e.touches.length === 1 && this.isDragging) {
+                        const nextX = e.touches[0].clientX - this.dragStartX;
+                        const nextY = e.touches[0].clientY - this.dragStartY;
+                        if (Math.abs(nextX - this.mapPanX) > 3 || Math.abs(nextY - this.mapPanY) > 3) {
+                            this.dragMoved = true;
+                        }
+                        this.mapPanX = nextX;
+                        this.mapPanY = nextY;
+                        this.applyMapTransform();
+                    } else if (e.touches.length === 2 && this.lastTouchDist) {
+                        const dx = e.touches[0].clientX - e.touches[1].clientX;
+                        const dy = e.touches[0].clientY - e.touches[1].clientY;
+                        const dist = Math.hypot(dx, dy);
+                        const rect = viewport.getBoundingClientRect();
+                        const cx = ((e.touches[0].clientX + e.touches[1].clientX) / 2) - rect.left;
+                        const cy = ((e.touches[0].clientY + e.touches[1].clientY) / 2) - rect.top;
+                        const diff = (dist - this.lastTouchDist) * 0.005;
+                        this.zoomMapAt(diff, cx, cy);
+                        this.lastTouchDist = dist;
+                    }
+                }, { passive: false });
+
+                viewport.addEventListener('touchend', () => {
+                    this.isDragging = false;
+                    this.lastTouchDist = null;
+                    setTimeout(() => { this.dragMoved = false; }, 30);
                 });
             }
 
@@ -2329,6 +2576,8 @@
                 document.getElementById('hdr-comp-name').textContent = game.player.compName;
                 document.getElementById('hdr-pres-name').textContent = `${game.player.presName}社長`;
                 document.getElementById('hdr-date').textContent = `${game.year}年目 ${game.month}月 (${game.turn}T)`;
+                const stageEl = document.getElementById('hdr-stage');
+                if (stageEl) stageEl.textContent = `STAGE ${game.stage} / ${MAX_STAGE}`;
                 document.getElementById('hdr-funds').textContent = formatYenFromMan(game.player.funds);
 
                 const finance = game.calculateMonthlyNetIncome('PLAYER');
@@ -2343,22 +2592,64 @@
                 document.getElementById('hdr-ap').textContent = `${game.player.ap}/${game.player.maxAp}`;
 
                 const shieldEl = document.getElementById('hdr-hack-shield');
-                if (game.player.hackingDefenseActive) {
+                const hasShield = !!game.player.hackingDefenseActive;
+                if (hasShield) {
                     shieldEl.classList.remove('hidden');
                 } else {
                     shieldEl.classList.add('hidden');
                 }
 
+                const strikeEl = document.getElementById('hdr-strike-alert');
+                const hasStrike = (game.player.strikeTurns || 0) > 0;
+                if (hasStrike) {
+                    strikeEl.textContent = `🚨 ストライキ発生中(残り${game.player.strikeTurns}T・売上半減)`;
+                    strikeEl.classList.remove('hidden');
+                } else {
+                    strikeEl.classList.add('hidden');
+                }
+
                 const recAlert = document.getElementById('hdr-recruit-alert');
-                if (game.isRegularRecruitMonth() && game.recruitCandidates.length > 0) {
+                const hasRegularRecruit = game.isRegularRecruitMonth() && game.recruitType !== 'HEADHUNT' && game.recruitType !== 'AOTAGARI' && game.recruitCandidates.length > 0;
+                if (hasRegularRecruit) {
                     recAlert.classList.remove('hidden');
                     recAlert.innerHTML = `
-                        <button onclick="ui.openRecruitModal()" class="btn-game bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-3 py-1 rounded-lg text-xs animate-bounce">
+                        <button onclick="ui.openRecruitModal()" class="btn-game bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-2.5 py-0.5 rounded-lg text-xs">
                             🤝 ${game.month === 4 ? '新卒採用' : '中途採用'}開催中 (${game.recruitCandidates.length}名)
                         </button>
                     `;
                 } else {
                     recAlert.classList.add('hidden');
+                }
+
+                const hhAlert = document.getElementById('hdr-headhunt-alert');
+                const hasHeadhunt = game.recruitType === 'HEADHUNT' && game.recruitCandidates.length > 0;
+                const hasAotagari = game.recruitType === 'AOTAGARI' && game.recruitCandidates.length > 0;
+                if (hasHeadhunt) {
+                    const cand = game.recruitCandidates[0];
+                    hhAlert.classList.remove('hidden');
+                    hhAlert.innerHTML = `
+                        <button onclick="ui.openRecruitModal()" class="btn-game bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-2.5 py-0.5 rounded-lg text-xs">
+                            🎯 ヘッドハンティング候補保留中：${cand.name}（今ターン中のみ有効）
+                        </button>
+                    `;
+                } else if (hasAotagari) {
+                    hhAlert.classList.remove('hidden');
+                    hhAlert.innerHTML = `
+                        <button onclick="ui.openRecruitModal()" class="btn-game bg-teal-500 hover:bg-teal-400 text-slate-950 font-black px-2.5 py-0.5 rounded-lg text-xs">
+                            🎓 学生青田買い候補保留中 (${game.recruitCandidates.length}名)
+                        </button>
+                    `;
+                } else {
+                    hhAlert.classList.add('hidden');
+                }
+
+                const noAlertsEl = document.getElementById('hdr-no-alerts');
+                if (noAlertsEl) {
+                    if (hasShield || hasStrike || hasRegularRecruit || hasHeadhunt || hasAotagari) {
+                        noAlertsEl.classList.add('hidden');
+                    } else {
+                        noAlertsEl.classList.remove('hidden');
+                    }
                 }
             }
 
@@ -2525,7 +2816,7 @@
                                     ➕ 定員増 (定員+1 / ${expandCost}万円 / AP1)${dLv >= game.player.corpLv ? ` [要企業Lv.${dLv + 1}]` : ''}
                                 </button>
                                 ${dept.id === 'HR' ? `
-                                    <button onclick="ui.openRecruitModal()" class="btn-game bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs">🤝 採用面接</button>
+                                    <button onclick="ui.openRecruitModal()" ${!game.hasAvailableRecruitCandidates() ? 'disabled' : ''} class="btn-game bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs">🤝 採用面接${game.hasAvailableRecruitCandidates() ? ` (${game.recruitCandidates.length}名)` : ' (開催期間外)'}</button>
                                     <button onclick="ui.openOverseasModal()" class="btn-game bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs">✈️ 海外研修</button>
                                 ` : ''}
                             </div>
@@ -2714,8 +3005,8 @@
                                 ${renderExpandBtn('HR')}
                             </div>
                             <div class="flex flex-wrap gap-1.5">
-                                <button onclick="ui.openRecruitModal()" class="btn-game bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-1.5 px-2.5 rounded-xl text-[11px]">
-                                    🤝 採用面接・合議
+                                <button onclick="ui.openRecruitModal()" ${!game.hasAvailableRecruitCandidates() ? 'disabled' : ''} class="btn-game bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-1.5 px-2.5 rounded-xl text-[11px]">
+                                    ${game.hasAvailableRecruitCandidates() ? `🤝 採用面接・合議 (${game.recruitCandidates.length}名)` : '🤝 採用面接 (4/7/10/1月開催)'}
                                 </button>
                                 <button onclick="game.actionHeadhunting()" ${(game.player.headhuntCooldown || 0) > 0 || ap <= 0 || funds < 500 ? 'disabled' : ''} class="btn-game bg-amber-600 hover:bg-amber-500 text-white font-bold py-1.5 px-2.5 rounded-xl text-[11px]">
                                     ${(game.player.headhuntCooldown || 0) > 0 ? `🎯 ヘッドハント (あと${game.player.headhuntCooldown}T)` : '🎯 ヘッドハンティング (500万/AP1)'}
@@ -2803,11 +3094,69 @@
             }
 
             // 「全社員」タブ
+            setEmployeeSort(key) {
+                if (this.empSortKey === key) {
+                    this.empSortDir = this.empSortDir === 'DESC' ? 'ASC' : 'DESC';
+                } else {
+                    this.empSortKey = key;
+                    this.empSortDir = (key === 'DEPT' || key === 'AGE') ? 'ASC' : 'DESC';
+                }
+                this.renderCurrentTab();
+            }
+
+            getSortedEmployees() {
+                const list = [...game.player.employees];
+                const key = this.empSortKey;
+                if (key === 'DEFAULT') return list;
+
+                const dir = this.empSortDir === 'DESC' ? -1 : 1;
+                const deptOrder = Object.keys(DEPT_MASTER);
+
+                return list.sort((a, b) => {
+                    let valA = 0, valB = 0;
+                    if (STAT_KEYS.includes(key)) {
+                        valA = a.overseasTurnsLeft > 0 ? a.stats[key] : game.getEffectiveStat(a, key);
+                        valB = b.overseasTurnsLeft > 0 ? b.stats[key] : game.getEffectiveStat(b, key);
+                    } else if (key === 'LV') {
+                        valA = a.lv;
+                        valB = b.lv;
+                    } else if (key === 'RANK') {
+                        valA = RANK_LADDER.findIndex(r => r.id === a.rank);
+                        valB = RANK_LADDER.findIndex(r => r.id === b.rank);
+                    } else if (key === 'DEPT') {
+                        valA = deptOrder.indexOf(a.deptId);
+                        valB = deptOrder.indexOf(b.deptId);
+                    } else if (key === 'LOYALTY') {
+                        valA = a.loyalty;
+                        valB = b.loyalty;
+                    } else if (key === 'SALARY') {
+                        valA = a.salary;
+                        valB = b.salary;
+                    } else if (key === 'AGE') {
+                        valA = a.age;
+                        valB = b.age;
+                    }
+                    if (valA === valB) return b.lv - a.lv;
+                    return (valA - valB) * dir;
+                });
+            }
+
             renderEmployeesTab(area) {
-                const emps = game.player.employees;
+                const emps = this.getSortedEmployees();
                 const vpCnt = game.getRankCount('VP', 'PLAYER');
                 const manCnt = game.getRankCount('MANAGING', 'PLAYER');
                 const senCnt = game.getRankCount('SENIOR', 'PLAYER');
+
+                const sortOptions = [
+                    { key: 'DEFAULT', label: '入社順' },
+                    { key: 'RANK', label: '役職' },
+                    { key: 'DEPT', label: '部署' },
+                    { key: 'LV', label: 'Lv' },
+                    ...STAT_KEYS.map(k => ({ key: k, label: STAT_LABELS[k] })),
+                    { key: 'LOYALTY', label: '愛社心' },
+                    { key: 'SALARY', label: '月給' },
+                    { key: 'AGE', label: '年齢' }
+                ];
 
                 area.innerHTML = `
                     <div class="space-y-2.5">
@@ -2818,6 +3167,25 @@
                             <button onclick="ui.openSwapDeptModal()" class="btn-game bg-sky-500 hover:bg-sky-400 text-slate-950 font-black px-3 py-1.5 rounded-xl text-xs">
                                 🔄 全社員一括・部署入れ替え
                             </button>
+                        </div>
+
+                        <!-- パラメーター別ソートバー -->
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[10px] font-black text-sky-300"><i class="fa-solid fa-arrow-down-wide-short mr-1"></i>並び替え（再クリックで昇順/降順切替）</span>
+                                <span class="text-[10px] text-slate-400">現在：${sortOptions.find(o => o.key === this.empSortKey)?.label || '入社順'} (${this.empSortDir === 'DESC' ? '高い順' : '低い順'})</span>
+                            </div>
+                            <div class="flex flex-wrap gap-1">
+                                ${sortOptions.map(opt => {
+                                    const active = this.empSortKey === opt.key;
+                                    const arrow = active ? (this.empSortDir === 'DESC' ? ' ▼' : ' ▲') : '';
+                                    return `
+                                        <button onclick="ui.setEmployeeSort('${opt.key}')" class="px-2 py-1 rounded-lg text-[10px] font-black border transition-all ${active ? 'bg-amber-500 text-slate-950 border-amber-300 shadow' : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'}">
+                                            ${opt.label}${arrow}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
                         </div>
 
                         ${emps.map(emp => {
@@ -2853,10 +3221,11 @@
                                             const eff = game.getEffectiveStat(emp, k);
                                             const base = emp.stats[k];
                                             const isMain = dept.mainStat === k;
+                                            const isSortedStat = this.empSortKey === k;
                                             return `
-                                                <div class="bg-slate-950/80 border ${isMain ? 'border-amber-500/50' : 'border-slate-800'} rounded px-1.5 py-1 text-center">
-                                                    <div class="text-slate-400">${STAT_LABELS[k]}</div>
-                                                    <div class="font-black ${isMain ? 'text-amber-300' : 'text-white'}">${isTraining ? '-' : eff}<span class="text-[9px] text-slate-500">(${base})</span></div>
+                                                <div class="bg-slate-950/80 border ${isSortedStat ? 'border-sky-400 ring-1 ring-sky-400/50' : (isMain ? 'border-amber-500/50' : 'border-slate-800')} rounded px-1.5 py-1 text-center">
+                                                    <div class="${isSortedStat ? 'text-sky-300 font-bold' : 'text-slate-400'}">${STAT_LABELS[k]}</div>
+                                                    <div class="font-black ${isSortedStat ? 'text-sky-300' : (isMain ? 'text-amber-300' : 'text-white')}">${isTraining ? '-' : eff}<span class="text-[9px] text-slate-500">(${base})</span></div>
                                                 </div>
                                             `;
                                         }).join('')}
@@ -2973,19 +3342,70 @@
             }
 
             showGameOverModal(isVictory, reason) {
-                document.getElementById('gameover-icon').textContent = isVictory ? '🏆' : '📉';
+                const isFinalStageClear = isVictory && game.stage >= MAX_STAGE;
+                document.getElementById('gameover-icon').textContent = isFinalStageClear ? '👑' : (isVictory ? '🏆' : '📉');
                 const titleEl = document.getElementById('gameover-title');
-                titleEl.textContent = isVictory ? '完全勝利！経営制覇達成！' : '経営破綻・ゲームオーバー';
-                titleEl.className = isVictory ? 'text-2xl font-black text-amber-300 mb-2' : 'text-2xl font-black text-rose-400 mb-2';
-                document.getElementById('gameover-reason').textContent = reason;
+                if (isFinalStageClear) {
+                    titleEl.textContent = `🎊 全${MAX_STAGE}ステージ制覇・完全勝利！GAME OVER`;
+                    titleEl.className = 'text-2xl font-black text-amber-300 mb-2';
+                } else if (isVictory) {
+                    titleEl.textContent = `🏆 STAGE ${game.stage} 勝利クリア！`;
+                    titleEl.className = 'text-2xl font-black text-amber-300 mb-2';
+                } else {
+                    titleEl.textContent = '経営破綻・GAME OVER';
+                    titleEl.className = 'text-2xl font-black text-rose-400 mb-2';
+                }
+
+                document.getElementById('gameover-reason').textContent = isFinalStageClear
+                    ? `${reason}\n全${MAX_STAGE}ステージを制覇し、日本経済の頂点に立ちました！`
+                    : reason;
+
                 document.getElementById('gameover-stats').innerHTML = `
-                    <div>・達成年月：<b>${game.year}年目 ${game.month}月（全${game.turn}ターン）</b></div>
-                    <div>・最終保有資産：<b>${formatYenFromMan(game.player.funds)}</b></div>
-                    <div>・最終企業レベル：<b>Lv.${game.player.corpLv}（魅力 ${game.player.charm}）</b></div>
+                    <div>・到達ステージ：<b>STAGE ${game.stage} / ${MAX_STAGE}</b></div>
+                    <div>・達成年月：<b>${game.year}年目 ${game.month}月（${game.turn}ターン）</b></div>
+                    <div>・現在保有資産：<b>${formatYenFromMan(game.player.funds)}</b></div>
+                    <div>・企業レベル：<b>Lv.${game.player.corpLv}（魅力 ${game.player.charm}）</b></div>
                     <div>・支配ヘックス数：<b>${game.hexes.filter(h => h.owner === 'PLAYER').length} / ${game.hexes.length}</b></div>
                     <div>・在籍社員数：<b>${game.player.employees.length}名</b></div>
                 `;
+
+                const actionsEl = document.getElementById('gameover-actions');
+                if (isVictory && !isFinalStageClear) {
+                    actionsEl.innerHTML = `
+                        <button onclick="game.advanceToNextStage()" class="w-full sm:w-auto btn-game bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black px-5 py-3 rounded-xl text-xs sm:text-sm shadow-lg">
+                            🚀 次のステージへ進む (STAGE ${game.stage + 1})
+                        </button>
+                        <button onclick="location.reload()" class="w-full sm:w-auto btn-game bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black px-5 py-3 rounded-xl text-xs sm:text-sm">
+                            🔄 新しい経営を始める
+                        </button>
+                        <button onclick="ui.exitGameToTitle()" class="w-full sm:w-auto btn-game bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-black px-5 py-3 rounded-xl text-xs sm:text-sm">
+                            🛑 ゲームを終了
+                        </button>
+                    `;
+                } else {
+                    actionsEl.innerHTML = `
+                        <button onclick="location.reload()" class="w-full sm:w-auto btn-game bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black px-6 py-3 rounded-xl text-sm">
+                            🔄 新しい経営を始める
+                        </button>
+                        <button onclick="ui.exitGameToTitle()" class="w-full sm:w-auto btn-game bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-black px-6 py-3 rounded-xl text-sm">
+                            🛑 ゲームを終了
+                        </button>
+                    `;
+                }
+
                 document.getElementById('gameover-modal').classList.remove('hidden');
+            }
+
+            exitGameToTitle() {
+                document.getElementById('gameover-actions').innerHTML = `
+                    <div class="w-full bg-slate-950 border border-slate-700 rounded-xl p-4 text-center space-y-3">
+                        <div class="text-sm font-black text-amber-300">プレイありがとうございました！</div>
+                        <p class="text-xs text-slate-400">ブラウザのタブを閉じるか、下のボタンからいつでも新しい経営を再開できます。</p>
+                        <button onclick="location.reload()" class="btn-game bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-6 py-2.5 rounded-xl text-xs">
+                            🔄 新しい経営を始める
+                        </button>
+                    </div>
+                `;
             }
 
             openBattleModal(battle) {
@@ -3056,9 +3476,21 @@
             }
 
             openRecruitModal() {
-                if (game.recruitCandidates.length === 0) {
-                    game.refreshRecruitCandidates(game.month === 4 ? 'NEW_GRAD' : 'MID_CAREER', true);
+                if (!game.hasAvailableRecruitCandidates()) {
+                    if (game.isRegularRecruitMonth()) {
+                        ui.log('ℹ️ 今期の採用応募者はすべて選考が完了しています。', 'text-slate-400');
+                    } else {
+                        ui.log('⚠️ 定期採用は4月（新卒）・7月/10月/1月（中途）のみ開催されます（それ以外の月はヘッドハンティング・学生青田買いをご利用ください）。', 'text-amber-400');
+                    }
+                    return;
                 }
+                const typeLabels = {
+                    NEW_GRAD: '🌸 定期新卒採用面接（4月開催）',
+                    MID_CAREER: '💼 定期中途採用面接（7/10/1月開催）',
+                    HEADHUNT: '🎯 ヘッドハンティング特別面談',
+                    AOTAGARI: '🎓 学生青田買い特別選考'
+                };
+                document.getElementById('recruit-modal-title').textContent = `🤝 採用面接・役員合議室【${typeLabels[game.recruitType] || '採用選考'}】`;
                 const activeDepts = Object.keys(DEPT_MASTER).filter(d => (game.player.deptLevels[d] || 0) > 0);
                 const councilInfo = document.getElementById('recruit-council-info');
                 councilInfo.innerHTML = `現在の応募候補：<b>${game.recruitCandidates.length}名</b>（企業魅力 ${game.player.charm} に応じて募集人数が変動・同一ターン内候補保持） ／ 全社在籍：<b>${game.player.employees.length}/${game.getTotalCapacity('PLAYER')}名</b>`;
@@ -3248,7 +3680,7 @@
                 } else {
                     activeBox.innerHTML = '<div class="text-xs text-slate-400 bg-slate-950/70 p-2.5 rounded-xl border border-slate-800">現在返済中の銀行融資はありません。</div>';
                 }
-
+                const alreadyBorrowedThisTurn = game.player.lastLoanTurn === game.turn;
                 document.getElementById('bank-offers-list').innerHTML = game.bankOffers.map(o => `
                     <div class="bg-slate-800 border border-emerald-500/40 rounded-xl p-3 flex flex-col justify-between">
                         <div class="space-y-1 text-xs mb-3">
@@ -3258,8 +3690,8 @@
                             <div class="text-slate-300">年利率：<b class="text-amber-300">${o.annualRate}%</b></div>
                             <div class="text-slate-300">毎月返済額：<b class="text-rose-300">${o.monthlyPay.toLocaleString()}万円/月</b></div>
                         </div>
-                        <button onclick="game.takeBankLoan(${o.id})" ${game.player.loans.length >= 3 ? 'disabled' : ''} class="w-full btn-game bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2 rounded-xl text-xs">
-                            🏦 この条件で融資を受ける
+                        <button onclick="game.takeBankLoan(${o.id})" ${alreadyBorrowedThisTurn || game.player.loans.length >= 3 ? 'disabled' : ''} class="w-full btn-game bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2 rounded-xl text-xs">
+                            ${alreadyBorrowedThisTurn ? '⏳ 本ターン融資実行済（次ターン可）' : '🏦 この条件で融資を受ける'}
                         </button>
                     </div>
                 `).join('');
@@ -3284,6 +3716,8 @@
 
             serializeState() {
                 return JSON.stringify({
+                    stage: game.stage,
+                    mapRadius: game.mapRadius,
                     turn: game.turn,
                     year: game.year,
                     month: game.month,
@@ -3296,6 +3730,8 @@
 
             applyState(rawJson) {
                 const data = JSON.parse(rawJson);
+                game.stage = data.stage || 1;
+                game.mapRadius = data.mapRadius || BASE_MAP_RADIUS;
                 game.turn = data.turn;
                 game.year = data.year;
                 game.month = data.month;
