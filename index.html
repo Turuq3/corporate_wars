@@ -67,7 +67,7 @@
             <div class="text-center mb-5">
                 <div class="flex items-center justify-center gap-2 mb-2">
                     <span class="inline-block bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-black px-3 py-1 rounded-full">CORPORATE WARS - 企業陣取り経営SLG</span>
-                    <span class="inline-block bg-slate-800 text-sky-300 border border-sky-500/40 text-xs font-black px-2.5 py-1 rounded-full">Ver. 1.30.1</span>
+                    <span class="inline-block bg-slate-800 text-sky-300 border border-sky-500/40 text-xs font-black px-2.5 py-1 rounded-full">Ver. 1.31.0</span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">🏢 代表取締役社長 就任設定</h1>
                 <p class="text-xs sm:text-sm text-slate-300 mt-1">社長名と初期経営タイプ（5候補から1つ）を選択して会社を設立してください。</p>
@@ -122,7 +122,7 @@
                         🚩 <span id="hdr-stage">STAGE 1 / 15</span>
                     </div>
                 </div>
-                <span class="text-[10px] font-black text-sky-300 bg-slate-800/90 border border-sky-500/40 px-2.5 py-0.5 rounded-md">Ver. 1.30.1</span>
+                <span class="text-[10px] font-black text-sky-300 bg-slate-800/90 border border-sky-500/40 px-2.5 py-0.5 rounded-md">Ver. 1.31.0</span>
             </div>
 
             <!-- 2行目：財務・企業成長・組織・APステータス -->
@@ -265,7 +265,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                 <!-- 自社営業エース -->
                 <div class="bg-blue-950/40 border border-blue-500/40 rounded-xl p-3">
-                    <div class="text-[10px] font-black text-blue-300 mb-1">自社営業代表（交渉力トップ）</div>
+                    <div class="text-[10px] font-black text-blue-300 mb-1">自社営業エース（交渉＋魅力＋プレゼン最高）</div>
                     <div id="battle-player-card" class="flex items-center gap-3"></div>
                     <div class="mt-2.5">
                         <div class="flex justify-between text-[11px] font-bold mb-1">
@@ -280,7 +280,7 @@
 
                 <!-- 相手営業エース -->
                 <div class="bg-rose-950/40 border border-rose-500/40 rounded-xl p-3">
-                    <div class="text-[10px] font-black text-rose-300 mb-1">相手企業営業代表（交渉力トップ）</div>
+                    <div class="text-[10px] font-black text-rose-300 mb-1">相手営業エース（交渉＋魅力＋プレゼン最高）</div>
                     <div id="battle-enemy-card" class="flex items-center gap-3"></div>
                     <div class="mt-2.5">
                         <div class="flex justify-between text-[11px] font-bold mb-1">
@@ -1180,6 +1180,45 @@
                 return Object.keys(DEPT_MASTER).reduce((sum, dId) => sum + this.getDeptCapacity(dId, side), 0);
             }
 
+            // 部署の責任者（役職最上位の社員）を取得
+            getDeptChief(deptId, side = 'PLAYER') {
+                const emps = this.getDeptEmployees(deptId, side);
+                if (emps.length === 0) return null;
+                return [...emps].sort((a, b) => {
+                    const rankDiff = RANK_LADDER.findIndex(r => r.id === b.rank) - RANK_LADDER.findIndex(r => r.id === a.rank);
+                    if (rankDiff !== 0) return rankDiff;
+                    return b.lv - a.lv;
+                })[0];
+            }
+
+            // 部署のエース社員を取得（役職の上下とは無関係に能力で選出・営業部員0など不在時はnull）
+            getDeptAce(deptId, side = 'PLAYER') {
+                const emps = this.getDeptEmployees(deptId, side);
+                if (emps.length === 0) return null;
+
+                if (deptId === 'SALES') {
+                    return [...emps].sort((a, b) => {
+                        const scoreA = this.getEffectiveStat(a, 'negotiation') + this.getEffectiveStat(a, 'charm') + this.getEffectiveStat(a, 'presentation');
+                        const scoreB = this.getEffectiveStat(b, 'negotiation') + this.getEffectiveStat(b, 'charm') + this.getEffectiveStat(b, 'presentation');
+                        if (scoreB !== scoreA) return scoreB - scoreA;
+                        return this.getEffectiveStat(b, 'negotiation') - this.getEffectiveStat(a, 'negotiation');
+                    })[0];
+                }
+
+                const mainStat = DEPT_MASTER[deptId].mainStat;
+                return [...emps].sort((a, b) => {
+                    const valA = this.getEffectiveStat(a, mainStat);
+                    const valB = this.getEffectiveStat(b, mainStat);
+                    if (valB !== valA) return valB - valA;
+                    return this.getEffectiveStat(b, 'charm') - this.getEffectiveStat(a, 'charm');
+                })[0];
+            }
+
+            getSalesAceScore(emp) {
+                if (!emp) return 0;
+                return this.getEffectiveStat(emp, 'negotiation') + this.getEffectiveStat(emp, 'charm') + this.getEffectiveStat(emp, 'presentation');
+            }
+
             calculateMonthlyNetIncome(side = 'PLAYER') {
                 const corp = side === 'PLAYER' ? this.player : this.enemy;
                 const propIncome = this.hexes
@@ -1849,6 +1888,19 @@
                     return ui.log('⚠️ 自社拠点・物件に隣接していないヘックスは対象にできません。', 'text-amber-400');
                 }
 
+                // ライバル社所有物件へのRPG商談バトル（営業部エース不在時は不戦敗判定へ進む）
+                if (hex.owner === 'ENEMY' && hex.type === 'PROPERTY') {
+                    const cost = 350;
+                    if (this.player.funds < cost) {
+                        return ui.log(`⚠️ 商談バトル資金（${cost}万円）が不足しています。`, 'text-rose-400');
+                    }
+                    this.player.ap -= 1;
+                    this.player.funds -= cost;
+                    this.startNegotiationBattle('PLAYER', hex);
+                    ui.updateAll();
+                    return;
+                }
+
                 const salesEmps = this.getDeptEmployees('SALES', 'PLAYER');
                 if (salesEmps.length === 0) {
                     return ui.log('⚠️ 営業部に稼働中の社員がいません。', 'text-rose-400');
@@ -1931,31 +1983,45 @@
                     ui.updateAll();
                     return;
                 }
-
-                // ライバル社所有物件へのRPG商談バトル
-                if (hex.owner === 'ENEMY' && hex.type === 'PROPERTY') {
-                    const cost = 350;
-                    if (this.player.funds < cost) {
-                        return ui.log(`⚠️ 商談バトル資金（${cost}万円）が不足しています。`, 'text-rose-400');
-                    }
-                    this.player.ap -= 1;
-                    this.player.funds -= cost;
-                    this.startNegotiationBattle('PLAYER', hex);
-                    ui.updateAll();
-                }
             }
 
             startNegotiationBattle(attackerSide, targetHex) {
-                const pSales = this.getDeptEmployees('SALES', 'PLAYER');
-                const eSales = this.getDeptEmployees('SALES', 'ENEMY');
+                const pAce = this.getDeptAce('SALES', 'PLAYER');
+                const eAce = this.getDeptAce('SALES', 'ENEMY');
 
-                const pAce = [...pSales].sort((a, b) => this.getEffectiveStat(b, 'negotiation') - this.getEffectiveStat(a, 'negotiation'))[0]
-                    || this.player.employees[0]
-                    || this.createEmployee({ deptId: 'SALES' });
-
-                const eAce = [...eSales].sort((a, b) => this.getEffectiveStat(b, 'negotiation') - this.getEffectiveStat(a, 'negotiation'))[0]
-                    || this.enemy.employees[0]
-                    || this.createEmployee({ deptId: 'SALES' });
+                // エース社員を設定できない（営業部員が0名・全員研修中など）場合は不戦敗
+                if (!pAce && !eAce) {
+                    ui.log(`⚠️ 双方とも営業部エース不在のため「${targetHex.propType.name}」の商談は引き分け不成立となりました。`, 'text-slate-400');
+                    return;
+                }
+                if (!pAce) {
+                    if (attackerSide === 'ENEMY' && targetHex.owner === 'PLAYER') {
+                        targetHex.owner = 'ENEMY';
+                        targetHex.hp = targetHex.maxHp;
+                        targetHex.acquiredTurn = this.turn;
+                        ui.log(`🏳️ 【不戦敗】自社営業部にエース社員を設定できない（営業部員0名/不在）ため、ライバル社の商談に対抗できず「${targetHex.propType.name}」を奪われました！`, 'text-rose-400 font-black');
+                        ui.showEventModal('🏳️', '商談バトル・不戦敗', `自社営業部に稼働中の社員がいないため、営業エースを設定できず不戦敗となりました。\n\nライバル社に「${targetHex.propType.name}」を奪取されました！`);
+                    } else {
+                        ui.log(`🏳️ 【不戦敗】自社営業部にエース社員を設定できない（営業部員0名/不在）ため、「${targetHex.propType.name}」の商談は不戦敗となりました！`, 'text-rose-400 font-black');
+                        ui.showEventModal('🏳️', '商談バトル・不戦敗', `自社営業部に稼働中の社員がいないため、営業エースを設定できず不戦敗となりました。\n\n「${targetHex.propType.name}」の奪取に失敗しました。`);
+                    }
+                    this.checkVictoryDefeat();
+                    ui.updateAll();
+                    return;
+                }
+                if (!eAce) {
+                    targetHex.owner = 'PLAYER';
+                    targetHex.hp = targetHex.maxHp;
+                    targetHex.acquiredTurn = this.turn;
+                    targetHex.investedAmount = 0;
+                    this.gainEmployeeExp('SALES', 25, 'PLAYER');
+                    this.gainCorpExp(35, 'PLAYER');
+                    ui.log(`🏆 【不戦勝】相手企業の営業部にエース社員が不在のため不戦勝！「${targetHex.propType.name}」を無血奪取しました！`, 'text-emerald-300 font-black');
+                    ui.showEventModal('🏆', '商談バトル・不戦勝！', `ライバル社の営業部に稼働中の社員がおらず、相手が営業エースを設定できなかったため不戦勝となりました！\n\n「${targetHex.propType.name}」を獲得しました！`);
+                    this.checkVictoryDefeat();
+                    ui.updateAll();
+                    return;
+                }
 
                 const pMaxHp = Math.max(100, 80 + this.getEffectiveStat(pAce, 'leadership') + pAce.lv * 12);
                 const eMaxHp = Math.max(100, 80 + this.getEffectiveStat(eAce, 'leadership') + eAce.lv * 12);
@@ -3047,6 +3113,8 @@
                         const dLv = game.player.deptLevels[hex.deptId] || 1;
                         const cap = game.getDeptCapacity(hex.deptId, 'PLAYER');
                         const emps = game.getAllDeptEmployeesIncludingTraining(hex.deptId, 'PLAYER');
+                        const chief = game.getDeptChief(hex.deptId, 'PLAYER');
+                        const ace = game.getDeptAce(hex.deptId, 'PLAYER');
                         const expandCost = dLv * 450;
                         const canExpand = dLv < game.player.corpLv && game.player.ap > 0 && game.player.funds >= expandCost;
 
@@ -3056,6 +3124,10 @@
                                     <span class="bg-blue-600 text-white text-[10px] font-black px-2 py-0.5 rounded">自社稼働部門</span>
                                     <h3 class="text-sm font-black text-white mt-1">${dept.icon} ${dept.name} Lv.${dLv}（在籍 ${emps.length}/${cap}名）</h3>
                                     <p class="text-[11px] text-slate-400">${dept.desc}</p>
+                                    <div class="flex flex-wrap gap-2 mt-1 text-[11px]">
+                                        <span class="bg-slate-800 px-2 py-0.5 rounded border border-slate-700 text-slate-200">👔 責任者：<b>${chief ? `${chief.name}(${game.getRankLabel(chief.rank)})` : '不在'}</b></span>
+                                        <span class="bg-amber-950/60 px-2 py-0.5 rounded border border-amber-500/50 text-amber-300">⭐ エース：<b>${ace ? `${ace.name} (${dept.id === 'SALES' ? `3能力計${game.getSalesAceScore(ace)}` : `${STAT_LABELS[dept.mainStat]}${game.getEffectiveStat(ace, dept.mainStat)}`})` : '未設定(不戦敗リスク)'}</b></span>
+                                    </div>
                                 </div>
                                 <div class="text-right text-xs">
                                     <div>施設耐久：<b class="text-sky-300">${hex.hp}/${hex.maxHp}</b></div>
@@ -3208,9 +3280,16 @@
                     <div class="space-y-2.5">
                         <!-- 1. 営業部 -->
                         <div class="bg-slate-800/80 border border-blue-500/40 rounded-xl p-3">
-                            <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
+                            <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
                                 <span class="font-black text-xs text-blue-300">💼 営業部業務（買収・商談・敵施設攻撃）</span>
                                 ${renderExpandBtn('SALES')}
+                            </div>
+                            <div class="text-[10px] text-slate-300 mb-1.5">
+                                ${(() => {
+                                    const ace = game.getDeptAce('SALES', 'PLAYER');
+                                    const chief = game.getDeptChief('SALES', 'PLAYER');
+                                    return `👔 責任者：<b>${chief ? chief.name : '不在'}</b> ／ ⭐ 営業エース：${ace ? `<b class="text-amber-300">${ace.name}（交渉+魅力+プレゼン=${game.getSalesAceScore(ace)}）</b>` : '<b class="text-rose-400">未設定（商談不戦敗）</b>'}`;
+                                })()}
                             </div>
                             ${selHex && selHex.owner !== 'PLAYER' ? `
                                 <button onclick="game.actionAcquireOrAttackHex('${selHex.key}')" ${!game.isAdjacentToOwner(selHex, 'PLAYER') || ap <= 0 ? 'disabled' : ''} class="w-full btn-game bg-blue-600 hover:bg-blue-500 text-white font-bold py-1.5 px-3 rounded-xl text-xs">
@@ -3498,9 +3577,13 @@
                             const cap = game.getEmployeeStatCap(emp);
                             const promo = game.getPromotionStatus(emp);
                             const isTraining = emp.overseasTurnsLeft > 0;
+                            const deptAce = game.getDeptAce(emp.deptId, 'PLAYER');
+                            const deptChief = game.getDeptChief(emp.deptId, 'PLAYER');
+                            const isAce = deptAce && deptAce.id === emp.id;
+                            const isChief = deptChief && deptChief.id === emp.id;
 
                             return `
-                                <div class="bg-slate-800/80 border ${isTraining ? 'border-indigo-500/60' : 'border-slate-700'} rounded-xl p-3">
+                                <div class="bg-slate-800/80 border ${isAce ? 'border-amber-400/80' : (isTraining ? 'border-indigo-500/60' : 'border-slate-700')} rounded-xl p-3">
                                     <div class="flex items-start justify-between gap-2 mb-2">
                                         <div class="flex items-center gap-2.5">
                                             ${renderAvatarSVG(emp.avatarSeed, emp.gender, 44)}
@@ -3509,6 +3592,8 @@
                                                     <span class="font-black text-sm text-white">${emp.name}</span>
                                                     <span class="text-[10px] font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">${rankLabel}</span>
                                                     <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-900/70 text-blue-200">${dept.icon} ${dept.short}</span>
+                                                    ${isAce ? `<span class="text-[10px] font-black px-2 py-0.5 rounded bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow">⭐ 部署エース</span>` : ''}
+                                                    ${isChief ? `<span class="text-[10px] font-black px-2 py-0.5 rounded bg-sky-900/90 text-sky-200 border border-sky-500/50">👔 部門責任者</span>` : ''}
                                                     ${isTraining ? `<span class="text-[10px] font-black px-2 py-0.5 rounded bg-indigo-600 text-white">✈️ 海外研修中(あと${emp.overseasTurnsLeft}T)</span>` : ''}
                                                 </div>
                                                 <div class="text-[11px] text-slate-400 mt-0.5">
@@ -3717,22 +3802,22 @@
                 document.getElementById('battle-player-card').innerHTML = `
                     ${renderAvatarSVG(battle.pAce.avatarSeed, battle.pAce.gender, 46)}
                     <div class="text-xs">
-                        <div class="font-black text-white">${battle.pAce.name}</div>
-                        <div class="text-blue-300">交渉:${game.getEffectiveStat(battle.pAce, 'negotiation')} / 魅力:${game.getEffectiveStat(battle.pAce, 'charm')}</div>
+                        <div class="font-black text-white">${battle.pAce.name} <span class="text-[10px] text-amber-300">[⭐営業エース]</span></div>
+                        <div class="text-blue-300">交渉:${game.getEffectiveStat(battle.pAce, 'negotiation')} / 魅力:${game.getEffectiveStat(battle.pAce, 'charm')} / プレゼン:${game.getEffectiveStat(battle.pAce, 'presentation')}（計${game.getSalesAceScore(battle.pAce)}）</div>
                     </div>
                 `;
                 document.getElementById('battle-enemy-card').innerHTML = `
                     ${renderAvatarSVG(battle.eAce.avatarSeed, battle.eAce.gender, 46)}
                     <div class="text-xs">
-                        <div class="font-black text-white">${battle.eAce.name}</div>
-                        <div class="text-rose-300">交渉:${game.getEffectiveStat(battle.eAce, 'negotiation')} / 魅力:${game.getEffectiveStat(battle.eAce, 'charm')}</div>
+                        <div class="font-black text-white">${battle.eAce.name} <span class="text-[10px] text-amber-300">[⭐営業エース]</span></div>
+                        <div class="text-rose-300">交渉:${game.getEffectiveStat(battle.eAce, 'negotiation')} / 魅力:${game.getEffectiveStat(battle.eAce, 'charm')} / プレゼン:${game.getEffectiveStat(battle.eAce, 'presentation')}（計${game.getSalesAceScore(battle.eAce)}）</div>
                     </div>
                 `;
                 document.getElementById('battle-player-hp-text').textContent = `${battle.pHp} / ${battle.pMaxHp}`;
                 document.getElementById('battle-player-hp-bar').style.width = '100%';
                 document.getElementById('battle-enemy-hp-text').textContent = `${battle.eHp} / ${battle.eMaxHp}`;
                 document.getElementById('battle-enemy-hp-bar').style.width = '100%';
-                document.getElementById('battle-log-box').innerHTML = '<div class="text-amber-300 font-bold">⚔️ 双方の営業エースが商談テーブルに着席しました！</div>';
+                document.getElementById('battle-log-box').innerHTML = '<div class="text-amber-300 font-bold">⚔️ 双方の営業部エース社員が商談テーブルに着席しました！</div>';
                 const closeBtn = document.getElementById('battle-close-btn');
                 closeBtn.disabled = true;
                 closeBtn.textContent = '商談進行中...';
