@@ -67,7 +67,7 @@
             <div class="text-center mb-5">
                 <div class="flex items-center justify-center gap-2 mb-2">
                     <span class="inline-block bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-black px-3 py-1 rounded-full">CORPORATE WARS - 企業陣取り経営SLG</span>
-                    <span class="inline-block bg-slate-800 text-sky-300 border border-sky-500/40 text-xs font-black px-2.5 py-1 rounded-full">Ver. 1.33.0</span>
+                    <span class="inline-block bg-slate-800 text-sky-300 border border-sky-500/40 text-xs font-black px-2.5 py-1 rounded-full">Ver. 1.34.0</span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">🏢 代表取締役社長 就任設定</h1>
                 <p class="text-xs sm:text-sm text-slate-300 mt-1">社長名と初期経営タイプ（5候補から1つ）を選択して会社を設立してください。</p>
@@ -122,7 +122,7 @@
                         🚩 <span id="hdr-stage">STAGE 1 / 15</span>
                     </div>
                 </div>
-                <span class="text-[10px] font-black text-sky-300 bg-slate-800/90 border border-sky-500/40 px-2.5 py-0.5 rounded-md">Ver. 1.33.0</span>
+                <span class="text-[10px] font-black text-sky-300 bg-slate-800/90 border border-sky-500/40 px-2.5 py-0.5 rounded-md">Ver. 1.34.0</span>
             </div>
 
             <!-- 2行目：財務・企業成長・組織・APステータス -->
@@ -315,6 +315,20 @@
                 <button onclick="ui.closeModal('cyber-target-modal')" class="text-slate-400 hover:text-white text-lg font-black px-2">✕</button>
             </div>
             <div id="cyber-target-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+    </div>
+
+    <!-- 経理部：自社部署の耐久値修復・耐久値上限増加モーダル -->
+    <div id="dept-maint-modal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+        <div class="bg-slate-900 border-2 border-emerald-500/60 rounded-2xl max-w-3xl w-full p-5 shadow-2xl my-auto">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+                <div>
+                    <h2 class="text-lg font-black text-emerald-300">🛠️ 経理部：自社部署施設 耐久値修復・上限増加</h2>
+                    <p id="dept-maint-desc" class="text-xs text-slate-400">経理部の計算力に応じて修復量・上限増加幅が上昇します（各実行につき AP 1）。</p>
+                </div>
+                <button onclick="ui.closeModal('dept-maint-modal')" class="text-slate-400 hover:text-white text-lg font-black px-2">✕</button>
+            </div>
+            <div id="dept-maint-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[62vh] overflow-y-auto custom-scroll pr-1"></div>
         </div>
     </div>
 
@@ -567,7 +581,7 @@
             },
             ACCOUNT: {
                 id: 'ACCOUNT', name: '経理部', short: '経理部', icon: '📊', unlockLv: 1, cost: 0,
-                mainStat: 'calculation', desc: '物件収益の増加・物件増資効果の増幅（計算力連動）・特別決算資産運用を担当'
+                mainStat: 'calculation', desc: '物件収益・物件増資効果の増幅、自社部署の耐久値修復・上限増加、特別決算資産運用を担当'
             },
             GENERAL: {
                 id: 'GENERAL', name: '総務部', short: '総務部', icon: '🏢', unlockLv: 1, cost: 0,
@@ -1368,6 +1382,54 @@
                 this.gainEmployeeExp('ACCOUNT', 25, 'PLAYER');
                 this.gainCorpExp(25, 'PLAYER');
                 ui.log(`📊 経理部の特別決算資産運用により、+${gain}万円の運用益を獲得しました！`, 'text-emerald-300 font-bold');
+                ui.updateAll();
+            }
+
+            // 経理部：自社部署の耐久値修復
+            actionRepairDeptHp(deptId) {
+                if (this.player.ap <= 0) return ui.log('⚠️ 行動力（AP）が不足しています。', 'text-amber-400');
+                const hex = this.hexes.find(h => h.owner === 'PLAYER' && h.type === 'DEPT' && h.deptId === deptId && h.deptActive !== false);
+                if (!hex) return ui.log('⚠️ 対象となる稼働中の自社部署が見つかりません。', 'text-amber-400');
+                if (hex.hp >= hex.maxHp) return ui.log(`⚠️ ${DEPT_MASTER[deptId].name}の耐久値はすでに最大です。`, 'text-amber-400');
+
+                const cost = 200;
+                if (this.player.funds < cost) return ui.log(`⚠️ 設備修繕予算（${cost}万円）が不足しています。`, 'text-rose-400');
+
+                const accMult = this.getAccountingInvestMultiplier();
+                const heal = Math.min(hex.maxHp - hex.hp, Math.max(50, Math.round(70 * accMult)));
+
+                this.player.ap -= 1;
+                this.player.funds -= cost;
+                hex.hp += heal;
+
+                this.gainEmployeeExp('ACCOUNT', 20, 'PLAYER');
+                this.gainCorpExp(20, 'PLAYER');
+                ui.log(`🛠️ 経理部の修繕予算執行（計算力効果 ×${accMult.toFixed(2)}）により「${DEPT_MASTER[deptId].name}」の耐久値を +${heal} 修復しました（${hex.hp}/${hex.maxHp}）！`, 'text-emerald-300 font-bold');
+                ui.renderDeptMaintModal();
+                ui.updateAll();
+            }
+
+            // 経理部：自社部署の耐久値上限増加
+            actionUpgradeDeptMaxHp(deptId) {
+                if (this.player.ap <= 0) return ui.log('⚠️ 行動力（AP）が不足しています。', 'text-amber-400');
+                const hex = this.hexes.find(h => h.owner === 'PLAYER' && h.type === 'DEPT' && h.deptId === deptId && h.deptActive !== false);
+                if (!hex) return ui.log('⚠️ 対象となる稼働中の自社部署が見つかりません。', 'text-amber-400');
+
+                const cost = 350;
+                if (this.player.funds < cost) return ui.log(`⚠️ 施設補強投資（${cost}万円）が不足しています。`, 'text-rose-400');
+
+                const accMult = this.getAccountingInvestMultiplier();
+                const inc = Math.max(30, Math.round(45 * accMult));
+
+                this.player.ap -= 1;
+                this.player.funds -= cost;
+                hex.maxHp += inc;
+                hex.hp += inc;
+
+                this.gainEmployeeExp('ACCOUNT', 22, 'PLAYER');
+                this.gainCorpExp(25, 'PLAYER');
+                ui.log(`🛡️ 経理部の施設補強予算執行（計算力効果 ×${accMult.toFixed(2)}）により「${DEPT_MASTER[deptId].name}」の最大耐久値が +${inc} 上昇しました（${hex.hp}/${hex.maxHp}）！`, 'text-teal-300 font-bold');
+                ui.renderDeptMaintModal();
                 ui.updateAll();
             }
 
@@ -3354,12 +3416,15 @@
                         <!-- 2. 経理部 -->
                         <div class="bg-slate-800/80 border border-emerald-500/40 rounded-xl p-3">
                             <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
-                                <span class="font-black text-xs text-emerald-300">📊 経理部業務（資産運用・物件増資[計算力効果×${game.getAccountingInvestMultiplier().toFixed(2)}]）</span>
+                                <span class="font-black text-xs text-emerald-300">📊 経理部業務（資産運用・部署耐久修復/上限増・物件増資[効果×${game.getAccountingInvestMultiplier().toFixed(2)}]）</span>
                                 ${renderExpandBtn('ACCOUNT')}
                             </div>
                             <div class="flex flex-wrap gap-1.5">
                                 <button onclick="game.actionAccountingBoost()" ${ap <= 0 ? 'disabled' : ''} class="btn-game bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-1.5 px-3 rounded-xl text-xs">
                                     📊 特別決算資産運用 (AP1)
+                                </button>
+                                <button onclick="ui.openDeptMaintModal()" class="btn-game bg-sky-600 hover:bg-sky-500 text-white font-bold py-1.5 px-3 rounded-xl text-xs">
+                                    🛠️ 自社部署の耐久値修復・上限増加
                                 </button>
                                 ${selHex && selHex.owner === 'PLAYER' && selHex.type === 'PROPERTY' ? `
                                     <button onclick="game.actionInvestProperty('${selHex.key}')" ${selPropElapsed < 12 || selPropStepInv <= 0 || ap <= 0 || funds < selPropStepInv ? 'disabled' : ''} class="btn-game bg-teal-600 hover:bg-teal-500 text-white font-bold py-1.5 px-3 rounded-xl text-xs">
@@ -3915,6 +3980,55 @@
                     `;
                 }).join('');
                 document.getElementById('cyber-target-modal').classList.remove('hidden');
+            }
+
+            openDeptMaintModal() {
+                this.renderDeptMaintModal();
+                document.getElementById('dept-maint-modal').classList.remove('hidden');
+            }
+
+            renderDeptMaintModal() {
+                const list = document.getElementById('dept-maint-list');
+                const desc = document.getElementById('dept-maint-desc');
+                if (!list) return;
+
+                const accMult = game.getAccountingInvestMultiplier();
+                const estHeal = Math.max(50, Math.round(70 * accMult));
+                const estInc = Math.max(30, Math.round(45 * accMult));
+                if (desc) {
+                    desc.textContent = `経理部の計算力効果（×${accMult.toFixed(2)}）適用中：修復目安 +${estHeal} ／ 耐久上限増加目安 +${estInc}（各 AP 1）`;
+                }
+
+                const playerDepts = game.hexes.filter(h => h.owner === 'PLAYER' && h.type === 'DEPT' && h.deptActive !== false);
+                const ap = game.player.ap;
+                const funds = game.player.funds;
+
+                list.innerHTML = playerDepts.map(h => {
+                    const dm = DEPT_MASTER[h.deptId];
+                    const isDamaged = h.hp < h.maxHp;
+                    const hpPct = Math.round((h.hp / h.maxHp) * 100);
+                    return `
+                        <div class="bg-slate-800 border ${isDamaged ? 'border-amber-500/60' : 'border-slate-700'} rounded-xl p-3 flex flex-col justify-between gap-2">
+                            <div>
+                                <div class="flex items-center justify-between">
+                                    <span class="font-black text-sm text-white">${dm.icon} ${dm.name}</span>
+                                    <span class="text-xs font-black ${isDamaged ? 'text-amber-300' : 'text-emerald-300'}">耐久 ${h.hp} / ${h.maxHp}</span>
+                                </div>
+                                <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-700 mt-1.5">
+                                    <div class="h-full ${isDamaged ? 'bg-amber-500' : 'bg-emerald-500'}" style="width: ${hpPct}%"></div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5 pt-1">
+                                <button onclick="game.actionRepairDeptHp('${h.deptId}')" ${!isDamaged || ap <= 0 || funds < 200 ? 'disabled' : ''} class="btn-game bg-emerald-600 hover:bg-emerald-500 text-white font-black py-1.5 px-2 rounded-lg text-[11px]">
+                                    ${isDamaged ? `🔧 耐久修復 (200万/AP1)` : '✅ 耐久満タン'}
+                                </button>
+                                <button onclick="game.actionUpgradeDeptMaxHp('${h.deptId}')" ${ap <= 0 || funds < 350 ? 'disabled' : ''} class="btn-game bg-sky-600 hover:bg-sky-500 text-white font-black py-1.5 px-2 rounded-lg text-[11px]">
+                                    🛡️ 上限+${estInc} (350万/AP1)
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
             }
 
             openRecruitModal() {
