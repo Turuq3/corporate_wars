@@ -67,7 +67,7 @@
             <div class="text-center mb-5">
                 <div class="flex items-center justify-center gap-2 mb-2">
                     <span class="inline-block bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-black px-3 py-1 rounded-full">CORPORATE WARS - 企業陣取り経営SLG</span>
-                    <span class="inline-block bg-slate-800 text-sky-300 border border-sky-500/40 text-xs font-black px-2.5 py-1 rounded-full">Ver. 1.32.0</span>
+                    <span class="inline-block bg-slate-800 text-sky-300 border border-sky-500/40 text-xs font-black px-2.5 py-1 rounded-full">Ver. 1.33.0</span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">🏢 代表取締役社長 就任設定</h1>
                 <p class="text-xs sm:text-sm text-slate-300 mt-1">社長名と初期経営タイプ（5候補から1つ）を選択して会社を設立してください。</p>
@@ -122,7 +122,7 @@
                         🚩 <span id="hdr-stage">STAGE 1 / 15</span>
                     </div>
                 </div>
-                <span class="text-[10px] font-black text-sky-300 bg-slate-800/90 border border-sky-500/40 px-2.5 py-0.5 rounded-md">Ver. 1.32.0</span>
+                <span class="text-[10px] font-black text-sky-300 bg-slate-800/90 border border-sky-500/40 px-2.5 py-0.5 rounded-md">Ver. 1.33.0</span>
             </div>
 
             <!-- 2行目：財務・企業成長・組織・APステータス -->
@@ -748,6 +748,7 @@
                     aotagariCooldown: 0, // 学生青田買いクールダウン
                     lastLoanTurn: null, // 直近で融資を受けたターン
                     lastSabotageTurn: null, // 直近で他社愛社心低下工作を実行したターン
+                    deptUsedTurn: { PR: null, IT: null, RND: null }, // 広報部・情報システム部・研究開発部の1ターン1業務管理
                     hackingDefenseActive: false, // ハッキング防御（敵の攻撃を一度防ぐ）
                     deptLevels: { SALES: 1, ACCOUNT: 1, GENERAL: 1, HR: 1, PR: 0, IT: 0, RND: 0 },
                     employees: [],
@@ -839,6 +840,7 @@
                 this.player.aotagariCooldown = 0;
                 this.player.lastLoanTurn = null;
                 this.player.lastSabotageTurn = null;
+                this.player.deptUsedTurn = { PR: null, IT: null, RND: null };
                 this.player.hackingDefenseActive = false;
                 this.enemy.hackingDefenseActive = false;
 
@@ -888,6 +890,7 @@
                 this.player.aotagariCooldown = 0;
                 this.player.lastLoanTurn = null;
                 this.player.lastSabotageTurn = null;
+                this.player.deptUsedTurn = { PR: null, IT: null, RND: null };
                 this.player.hackingDefenseActive = false;
                 this.player.activeAds = [];
                 this.pendingHire = null;
@@ -1369,6 +1372,10 @@
             }
 
             actionLaunchAd(planId) {
+                if (!this.player.deptUsedTurn) this.player.deptUsedTurn = { PR: null, IT: null, RND: null };
+                if (this.player.deptUsedTurn.PR === this.turn) {
+                    return ui.log('⚠️ 広報部は1ターン1業務までです（次のターン以降に再実行可能です）。', 'text-amber-400');
+                }
                 if (this.player.ap <= 0) return ui.log('⚠️ 行動力（AP）が不足しています。', 'text-amber-400');
                 if ((this.player.deptLevels.PR || 0) <= 0) return ui.log('⚠️ 広報部が未稼働です。', 'text-rose-400');
                 const plan = AD_PLANS.find(p => p.id === planId);
@@ -1382,6 +1389,7 @@
 
                 this.player.ap -= 1;
                 this.player.funds -= plan.cost;
+                this.player.deptUsedTurn.PR = this.turn;
                 this.player.activeAds.push({
                     planId: plan.id,
                     name: plan.name,
@@ -1398,6 +1406,10 @@
 
             // 情報システム部：特定部門攻撃
             actionCyberTargetDept(deptId) {
+                if (!this.player.deptUsedTurn) this.player.deptUsedTurn = { PR: null, IT: null, RND: null };
+                if (this.player.deptUsedTurn.IT === this.turn) {
+                    return ui.log('⚠️ 情報システム部は1ターン1業務までです（次のターン以降に再実行可能です）。', 'text-amber-400');
+                }
                 if (this.player.ap <= 0) return ui.log('⚠️ 行動力（AP）が不足しています。', 'text-amber-400');
                 if ((this.player.deptLevels.IT || 0) <= 0) return ui.log('⚠️ 情報システム部が未稼働です。', 'text-rose-400');
                 if (this.player.funds < 450) return ui.log('⚠️ 工作費（450万円）が不足しています。', 'text-rose-400');
@@ -1407,6 +1419,7 @@
 
                 this.player.ap -= 1;
                 this.player.funds -= 450;
+                this.player.deptUsedTurn.IT = this.turn;
                 ui.closeModal('cyber-target-modal');
 
                 if (this.enemy.hackingDefenseActive) {
@@ -1450,12 +1463,17 @@
 
             // 情報システム部：総合攻撃（ランダム）
             actionCyberGeneralAttack() {
+                if (!this.player.deptUsedTurn) this.player.deptUsedTurn = { PR: null, IT: null, RND: null };
+                if (this.player.deptUsedTurn.IT === this.turn) {
+                    return ui.log('⚠️ 情報システム部は1ターン1業務までです（次のターン以降に再実行可能です）。', 'text-amber-400');
+                }
                 if (this.player.ap <= 0) return ui.log('⚠️ 行動力（AP）が不足しています。', 'text-amber-400');
                 if ((this.player.deptLevels.IT || 0) <= 0) return ui.log('⚠️ 情報システム部が未稼働です。', 'text-rose-400');
                 if (this.player.funds < 500) return ui.log('⚠️ 工作費（500万円）が不足しています。', 'text-rose-400');
 
                 this.player.ap -= 1;
                 this.player.funds -= 500;
+                this.player.deptUsedTurn.IT = this.turn;
 
                 if (this.enemy.hackingDefenseActive) {
                     this.enemy.hackingDefenseActive = false;
@@ -1496,6 +1514,10 @@
 
             // 情報システム部：ハッキング防御
             actionCyberDefense() {
+                if (!this.player.deptUsedTurn) this.player.deptUsedTurn = { PR: null, IT: null, RND: null };
+                if (this.player.deptUsedTurn.IT === this.turn) {
+                    return ui.log('⚠️ 情報システム部は1ターン1業務までです（次のターン以降に再実行可能です）。', 'text-amber-400');
+                }
                 if (this.player.ap <= 0) return ui.log('⚠️ 行動力（AP）が不足しています。', 'text-amber-400');
                 if ((this.player.deptLevels.IT || 0) <= 0) return ui.log('⚠️ 情報システム部が未稼働です。', 'text-rose-400');
                 if (this.player.hackingDefenseActive) return ui.log('⚠️ すでにハッキング防御を展開中です。', 'text-amber-400');
@@ -1503,6 +1525,7 @@
 
                 this.player.ap -= 1;
                 this.player.funds -= 300;
+                this.player.deptUsedTurn.IT = this.turn;
                 this.player.hackingDefenseActive = true;
                 this.gainEmployeeExp('IT', 20, 'PLAYER');
                 ui.log(`🛡️ 情報システム部が強固なファイアウォールを展開！敵の攻撃を1度だけ完全に無効化します。`, 'text-cyan-300 font-bold');
@@ -1511,6 +1534,10 @@
 
             // 研究開発部：新商品開発
             actionDevelopProduct() {
+                if (!this.player.deptUsedTurn) this.player.deptUsedTurn = { PR: null, IT: null, RND: null };
+                if (this.player.deptUsedTurn.RND === this.turn) {
+                    return ui.log('⚠️ 研究開発部は1ターン1業務までです（次のターン以降に再実行可能です）。', 'text-amber-400');
+                }
                 if (this.player.ap <= 0) return ui.log('⚠️ 行動力（AP）が不足しています。', 'text-amber-400');
                 if ((this.player.deptLevels.RND || 0) <= 0) return ui.log('⚠️ 研究開発部が未稼働です。', 'text-rose-400');
                 if (this.player.funds < 600) return ui.log('⚠️ 研究開発費（600万円）が不足しています。', 'text-rose-400');
@@ -1522,6 +1549,7 @@
 
                 this.player.ap -= 1;
                 this.player.funds -= 600;
+                this.player.deptUsedTurn.RND = this.turn;
                 this.player.products.push({
                     name: prodName,
                     income: monthlyIncome,
@@ -1537,12 +1565,17 @@
 
             // 研究開発部：全社スキルアップ研修
             actionCompanyTraining() {
+                if (!this.player.deptUsedTurn) this.player.deptUsedTurn = { PR: null, IT: null, RND: null };
+                if (this.player.deptUsedTurn.RND === this.turn) {
+                    return ui.log('⚠️ 研究開発部は1ターン1業務までです（次のターン以降に再実行可能です）。', 'text-amber-400');
+                }
                 if (this.player.ap <= 0) return ui.log('⚠️ 行動力（AP）が不足しています。', 'text-amber-400');
                 if ((this.player.deptLevels.RND || 0) <= 0) return ui.log('⚠️ 研究開発部が未稼働です。', 'text-rose-400');
                 if (this.player.funds < 200) return ui.log('⚠️ 研修費用（200万円）が不足しています。', 'text-rose-400');
 
                 this.player.ap -= 1;
                 this.player.funds -= 200;
+                this.player.deptUsedTurn.RND = this.turn;
 
                 this.player.employees.forEach(emp => {
                     if (emp.overseasTurnsLeft > 0) return;
@@ -1620,6 +1653,10 @@
             }
 
             actionSendOverseasTraining(empId) {
+                if (!this.player.deptUsedTurn) this.player.deptUsedTurn = { PR: null, IT: null, RND: null };
+                if (this.player.deptUsedTurn.RND === this.turn) {
+                    return ui.log('⚠️ 研究開発部は1ターン1業務までです（次のターン以降に再実行可能です）。', 'text-amber-400');
+                }
                 if (this.player.ap <= 0) return ui.log('⚠️ 行動力（AP）が不足しています。', 'text-amber-400');
                 if ((this.player.deptLevels.RND || 0) <= 0) return ui.log('⚠️ 研究開発部が未稼働です（企業Lv.15で稼働可能）。', 'text-rose-400');
                 if (this.player.funds < 400) return ui.log('⚠️ 海外研修派遣費（400万円）が不足しています。', 'text-rose-400');
@@ -1630,6 +1667,7 @@
                 const duration = randInt(12, 24);
                 this.player.ap -= 1;
                 this.player.funds -= 400;
+                this.player.deptUsedTurn.RND = this.turn;
                 emp.overseasTurnsLeft = duration;
                 this.gainEmployeeExp('RND', 20, 'PLAYER');
 
@@ -3158,7 +3196,7 @@
                                     <button onclick="ui.openHrLoyaltyModal('POACH')" class="btn-game bg-purple-600 hover:bg-purple-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs">🧲 社員引き抜き</button>
                                 ` : ''}
                                 ${dept.id === 'RND' ? `
-                                    <button onclick="ui.openOverseasModal()" class="btn-game bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs">✈️ 職員海外研修</button>
+                                    <button onclick="ui.openOverseasModal()" ${(game.player.deptUsedTurn && game.player.deptUsedTurn.RND === game.turn) ? 'disabled' : ''} class="btn-game bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-1.5 px-3 rounded-xl text-xs">${(game.player.deptUsedTurn && game.player.deptUsedTurn.RND === game.turn) ? '⏳ 職員海外研修 (本ターン業務済)' : '✈️ 職員海外研修'}</button>
                                 ` : ''}
                             </div>
                         `;
@@ -3264,6 +3302,10 @@
                 const funds = game.player.funds;
                 const selHex = game.hexMap.get(this.selectedHexKey);
                 const itActive = (game.player.deptLevels.IT || 0) > 0;
+                const usedTurn = game.player.deptUsedTurn || { PR: null, IT: null, RND: null };
+                const prUsed = usedTurn.PR === game.turn;
+                const itUsed = usedTurn.IT === game.turn;
+                const rndUsed = usedTurn.RND === game.turn;
 
                 const renderExpandBtn = (deptId) => {
                     const lv = game.player.deptLevels[deptId] || 0;
@@ -3378,16 +3420,16 @@
                         <!-- 5. 広報部 -->
                         <div class="bg-slate-800/80 border border-pink-500/40 rounded-xl p-3">
                             <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
-                                <span class="font-black text-xs text-pink-300">📢 広報部業務（プロモーション出稿）</span>
+                                <span class="font-black text-xs text-pink-300">📢 広報部業務（プロモーション出稿・1ターン1業務）</span>
                                 <div class="flex items-center gap-1.5">
                                     ${renderExpandBtn('PR')}
-                                    <span class="text-[10px] ${(game.player.deptLevels.PR || 0) > 0 ? 'text-emerald-400' : 'text-slate-500'}">${(game.player.deptLevels.PR || 0) > 0 ? '稼働中' : '未稼働(Lv.5〜)'}</span>
+                                    <span class="text-[10px] ${(game.player.deptLevels.PR || 0) > 0 ? (prUsed ? 'text-amber-300 font-bold' : 'text-emerald-400') : 'text-slate-500'}">${(game.player.deptLevels.PR || 0) > 0 ? (prUsed ? '⏳ 本ターン業務済' : '稼働中') : '未稼働(Lv.5〜)'}</span>
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 gap-1.5">
                                 ${AD_PLANS.map(plan => {
                                     const activeAd = game.player.activeAds.find(a => a.planId === plan.id);
-                                    const disabled = (game.player.deptLevels.PR || 0) <= 0 || ap <= 0 || funds < plan.cost || !!activeAd;
+                                    const disabled = (game.player.deptLevels.PR || 0) <= 0 || prUsed || ap <= 0 || funds < plan.cost || !!activeAd;
                                     return `
                                         <button onclick="game.actionLaunchAd('${plan.id}')" ${disabled ? 'disabled' : ''} class="btn-game bg-pink-600 hover:bg-pink-500 text-white font-bold py-1.5 px-2 rounded-xl text-[11px] text-left">
                                             <div>${activeAd ? `⏳ ${plan.name} (あと${activeAd.turnsLeft}T)` : `📣 ${plan.name}`}</div>
@@ -3401,20 +3443,20 @@
                         <!-- 6. 情報システム部 -->
                         <div class="bg-slate-800/80 border border-cyan-500/40 rounded-xl p-3">
                             <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
-                                <span class="font-black text-xs text-cyan-300">💻 情報システム部業務（サイバー攻撃・防御）</span>
+                                <span class="font-black text-xs text-cyan-300">💻 情報システム部業務（サイバー攻撃・防御・1ターン1業務）</span>
                                 <div class="flex items-center gap-1.5">
                                     ${renderExpandBtn('IT')}
-                                    <span class="text-[10px] ${itActive ? 'text-emerald-400' : 'text-slate-500'}">${itActive ? '稼働中(最大AP+1)' : '未稼働(Lv.10〜)'}</span>
+                                    <span class="text-[10px] ${itActive ? (itUsed ? 'text-amber-300 font-bold' : 'text-emerald-400') : 'text-slate-500'}">${itActive ? (itUsed ? '⏳ 本ターン業務済' : '稼働中(最大AP+1)') : '未稼働(Lv.10〜)'}</span>
                                 </div>
                             </div>
                             <div class="flex flex-wrap gap-1.5">
-                                <button onclick="ui.openCyberTargetModal()" ${!itActive || ap <= 0 || funds < 450 ? 'disabled' : ''} class="btn-game bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-1.5 px-2.5 rounded-xl text-[11px]">
+                                <button onclick="ui.openCyberTargetModal()" ${!itActive || itUsed || ap <= 0 || funds < 450 ? 'disabled' : ''} class="btn-game bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-1.5 px-2.5 rounded-xl text-[11px]">
                                     🎯 特定部門攻撃 (450万/AP1)
                                 </button>
-                                <button onclick="game.actionCyberGeneralAttack()" ${!itActive || ap <= 0 || funds < 500 ? 'disabled' : ''} class="btn-game bg-sky-600 hover:bg-sky-500 text-white font-bold py-1.5 px-2.5 rounded-xl text-[11px]">
+                                <button onclick="game.actionCyberGeneralAttack()" ${!itActive || itUsed || ap <= 0 || funds < 500 ? 'disabled' : ''} class="btn-game bg-sky-600 hover:bg-sky-500 text-white font-bold py-1.5 px-2.5 rounded-xl text-[11px]">
                                     💥 総合攻撃(ランダム) (500万/AP1)
                                 </button>
-                                <button onclick="game.actionCyberDefense()" ${!itActive || game.player.hackingDefenseActive || ap <= 0 || funds < 300 ? 'disabled' : ''} class="btn-game bg-teal-600 hover:bg-teal-500 text-white font-bold py-1.5 px-2.5 rounded-xl text-[11px]">
+                                <button onclick="game.actionCyberDefense()" ${!itActive || itUsed || game.player.hackingDefenseActive || ap <= 0 || funds < 300 ? 'disabled' : ''} class="btn-game bg-teal-600 hover:bg-teal-500 text-white font-bold py-1.5 px-2.5 rounded-xl text-[11px]">
                                     ${game.player.hackingDefenseActive ? '🛡️ ハッキング防御展開中' : '🛡️ ハッキング防御 (300万/AP1)'}
                                 </button>
                             </div>
@@ -3423,20 +3465,20 @@
                         <!-- 7. 研究開発部 -->
                         <div class="bg-slate-800/80 border border-purple-500/40 rounded-xl p-3">
                             <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
-                                <span class="font-black text-xs text-purple-300">🔬 研究開発部業務（新商品開発・全社研修・職員海外研修）</span>
+                                <span class="font-black text-xs text-purple-300">🔬 研究開発部業務（新商品開発・全社研修・職員海外研修・1ターン1業務）</span>
                                 <div class="flex items-center gap-1.5">
                                     ${renderExpandBtn('RND')}
-                                    <span class="text-[10px] ${(game.player.deptLevels.RND || 0) > 0 ? 'text-emerald-400' : 'text-slate-500'}">${(game.player.deptLevels.RND || 0) > 0 ? '稼働中' : '未稼働(Lv.15〜)'}</span>
+                                    <span class="text-[10px] ${(game.player.deptLevels.RND || 0) > 0 ? (rndUsed ? 'text-amber-300 font-bold' : 'text-emerald-400') : 'text-slate-500'}">${(game.player.deptLevels.RND || 0) > 0 ? (rndUsed ? '⏳ 本ターン業務済' : '稼働中') : '未稼働(Lv.15〜)'}</span>
                                 </div>
                             </div>
                             <div class="flex flex-wrap gap-1.5 mb-2">
-                                <button onclick="game.actionDevelopProduct()" ${(game.player.deptLevels.RND || 0) <= 0 || ap <= 0 || funds < 600 ? 'disabled' : ''} class="btn-game bg-purple-600 hover:bg-purple-500 text-white font-bold py-1.5 px-3 rounded-xl text-xs">
+                                <button onclick="game.actionDevelopProduct()" ${(game.player.deptLevels.RND || 0) <= 0 || rndUsed || ap <= 0 || funds < 600 ? 'disabled' : ''} class="btn-game bg-purple-600 hover:bg-purple-500 text-white font-bold py-1.5 px-3 rounded-xl text-xs">
                                     🔬 新商品開発 (600万円 / AP1)
                                 </button>
-                                <button onclick="game.actionCompanyTraining()" ${(game.player.deptLevels.RND || 0) <= 0 || ap <= 0 || funds < 200 ? 'disabled' : ''} class="btn-game bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-1.5 px-3 rounded-xl text-xs">
+                                <button onclick="game.actionCompanyTraining()" ${(game.player.deptLevels.RND || 0) <= 0 || rndUsed || ap <= 0 || funds < 200 ? 'disabled' : ''} class="btn-game bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-1.5 px-3 rounded-xl text-xs">
                                     📚 全社スキルアップ研修 (200万円 / AP1)
                                 </button>
-                                <button onclick="ui.openOverseasModal()" ${(game.player.deptLevels.RND || 0) <= 0 || ap <= 0 || funds < 400 ? 'disabled' : ''} class="btn-game bg-sky-600 hover:bg-sky-500 text-white font-bold py-1.5 px-3 rounded-xl text-xs">
+                                <button onclick="ui.openOverseasModal()" ${(game.player.deptLevels.RND || 0) <= 0 || rndUsed || ap <= 0 || funds < 400 ? 'disabled' : ''} class="btn-game bg-sky-600 hover:bg-sky-500 text-white font-bold py-1.5 px-3 rounded-xl text-xs">
                                     ✈️ 職員海外研修 (400万円 / AP1)
                                 </button>
                             </div>
@@ -4285,6 +4327,9 @@
             }
 
             openOverseasModal() {
+                if (game.player.deptUsedTurn && game.player.deptUsedTurn.RND === game.turn) {
+                    return ui.log('⚠️ 研究開発部は1ターン1業務までです（次のターン以降に再実行可能です）。', 'text-amber-400');
+                }
                 const eligible = game.player.employees.filter(e => !e.overseasTurnsLeft || e.overseasTurnsLeft <= 0);
                 document.getElementById('overseas-employee-list').innerHTML = eligible.map(emp => `
                     <div class="bg-slate-800 border border-slate-700 rounded-xl p-3 flex items-center justify-between gap-2">
