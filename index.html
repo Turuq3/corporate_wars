@@ -67,7 +67,7 @@
             <div class="text-center mb-5">
                 <div class="flex items-center justify-center gap-2 mb-2">
                     <span class="inline-block bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-black px-3 py-1 rounded-full">CORPORATE WARS - 企業陣取り経営SLG</span>
-                    <span class="inline-block bg-slate-800 text-sky-300 border border-sky-500/40 text-xs font-black px-2.5 py-1 rounded-full">Ver. 1.34.0</span>
+                    <span class="inline-block bg-slate-800 text-sky-300 border border-sky-500/40 text-xs font-black px-2.5 py-1 rounded-full">Ver. 1.35.0</span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">🏢 代表取締役社長 就任設定</h1>
                 <p class="text-xs sm:text-sm text-slate-300 mt-1">社長名と初期経営タイプ（5候補から1つ）を選択して会社を設立してください。</p>
@@ -122,7 +122,7 @@
                         🚩 <span id="hdr-stage">STAGE 1 / 15</span>
                     </div>
                 </div>
-                <span class="text-[10px] font-black text-sky-300 bg-slate-800/90 border border-sky-500/40 px-2.5 py-0.5 rounded-md">Ver. 1.34.0</span>
+                <span class="text-[10px] font-black text-sky-300 bg-slate-800/90 border border-sky-500/40 px-2.5 py-0.5 rounded-md">Ver. 1.35.0</span>
             </div>
 
             <!-- 2行目：財務・企業成長・組織・APステータス -->
@@ -359,15 +359,20 @@
 
             <div id="dismissal-new-emp-box" class="bg-emerald-950/40 border border-emerald-500/50 rounded-xl p-3 mb-4"></div>
 
-            <!-- ステップ1：確認ダイアログ領域 -->
-            <div id="dismissal-confirm-step" class="bg-slate-800/90 border border-amber-500/50 rounded-xl p-4 mb-3 text-center">
-                <p class="text-sm font-black text-amber-300 mb-3">既存社員のリストから解雇対象者を選択して雇用を進めますか？</p>
-                <div class="flex flex-wrap items-center justify-center gap-3">
-                    <button onclick="ui.proceedToDismissalList()" class="btn-game bg-rose-600 hover:bg-rose-500 text-white font-black px-6 py-2.5 rounded-xl text-xs">
-                        ✅ はい、解雇者リストから選択する
+            <!-- ステップ1：確認ダイアログ領域（部署変更・解雇・登用中止の3択） -->
+            <div id="dismissal-confirm-step" class="bg-slate-800/90 border border-amber-500/50 rounded-xl p-4 mb-3 space-y-3">
+                <p class="text-sm font-black text-amber-300 text-center">どのように対応して登用を進めますか？</p>
+
+                <!-- 選択肢1：採用する部署を変更する（空き定員がある部署が存在する場合に表示） -->
+                <div id="dismissal-change-dept-box" class="bg-sky-950/50 border border-sky-500/50 rounded-xl p-3"></div>
+
+                <!-- 選択肢2・3：他の社員を解雇する / 社員の登用をやめる -->
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+                    <button onclick="ui.proceedToDismissalList()" class="btn-game bg-rose-600 hover:bg-rose-500 text-white font-black px-5 py-2.5 rounded-xl text-xs">
+                        ⚠️ 他の社員を解雇して雇用する
                     </button>
-                    <button onclick="game.cancelPendingHire()" class="btn-game bg-slate-700 hover:bg-slate-600 text-slate-200 font-black px-6 py-2.5 rounded-xl text-xs">
-                        🚫 いいえ、今回の雇用・引き抜きを見送る
+                    <button onclick="game.cancelPendingHire()" class="btn-game bg-slate-700 hover:bg-slate-600 text-slate-200 font-black px-5 py-2.5 rounded-xl text-xs">
+                        🚫 社員の登用をやめる
                     </button>
                 </div>
             </div>
@@ -2383,6 +2388,42 @@
                 ui.updateAll();
             }
 
+            confirmChangeDeptAndHire(newDeptId) {
+                if (!this.pendingHire) return;
+                const activeDepts = Object.keys(DEPT_MASTER).filter(d => (this.player.deptLevels[d] || 0) > 0);
+                if (!activeDepts.includes(newDeptId)) {
+                    return ui.log('⚠️ 指定された部署は未稼働です。', 'text-amber-400');
+                }
+
+                const totalCap = this.getTotalCapacity('PLAYER');
+                if (this.player.employees.length >= totalCap) {
+                    return ui.log(`⚠️ 全社総定員（${totalCap}名）に達しているため、他部署への変更では採用できません。`, 'text-amber-400');
+                }
+
+                const deptCap = this.getDeptCapacity(newDeptId, 'PLAYER');
+                const deptCur = this.getAllDeptEmployeesIncludingTraining(newDeptId, 'PLAYER').length;
+                if (deptCur >= deptCap) {
+                    return ui.log(`⚠️ ${DEPT_MASTER[newDeptId].name}も定員上限（${deptCur}/${deptCap}名）に達しています。`, 'text-amber-400');
+                }
+
+                const { candidate, councilSummary, source } = this.pendingHire;
+                if (source === 'RECRUIT') {
+                    this.recruitCandidates = this.recruitCandidates.filter(c => c.id !== candidate.id);
+                    this.gainEmployeeExp('HR', 20, 'PLAYER');
+                }
+                candidate.deptId = newDeptId;
+                candidate.hiredTurn = this.turn;
+                this.player.employees.push(candidate);
+                this.pendingHire = null;
+
+                ui.closeModal('dismissal-modal');
+                if (source === 'RECRUIT' && this.recruitCandidates.length > 0) {
+                    ui.openRecruitModal();
+                }
+                ui.log(`🔄 採用部署を【${DEPT_MASTER[newDeptId].name}】へ変更し、「${candidate.name}」を採用しました！${councilSummary ? `（${councilSummary}）` : ''}`, 'text-sky-300 font-black');
+                ui.updateAll();
+            }
+
             cancelPendingHire() {
                 if (!this.pendingHire) {
                     ui.closeModal('dismissal-modal');
@@ -4092,9 +4133,48 @@
             openDismissalModal() {
                 if (!game.pendingHire) return;
                 const { candidate, targetDeptId, source, reasonText } = game.pendingHire;
-                document.getElementById('dismissal-reason-desc').textContent = `${reasonText || '定員上限に達しています。'} 新しい人材を迎え入れるには既存社員を1名解雇する必要があります（解雇された部署に所属する社員の愛社心が減少します）。`;
+                document.getElementById('dismissal-reason-desc').textContent = `${reasonText || '定員上限に達しています。'} 採用する部署を変更する・他の社員を解雇する・社員の登用をやめるのいずれかを選択してください（解雇すると同部署社員の愛社心が減少します）。`;
                 document.getElementById('dismissal-confirm-step').classList.remove('hidden');
                 document.getElementById('dismissal-select-step').classList.add('hidden');
+
+                // 空き定員のある部署リストを算出（全社総定員に余裕がある場合のみ変更可能）
+                const totalCap = game.getTotalCapacity('PLAYER');
+                const hasGlobalSpace = game.player.employees.length < totalCap;
+                const availableDepts = hasGlobalSpace
+                    ? Object.keys(DEPT_MASTER).filter(d => {
+                        if ((game.player.deptLevels[d] || 0) <= 0) return false;
+                        const cur = game.getAllDeptEmployeesIncludingTraining(d, 'PLAYER').length;
+                        const cap = game.getDeptCapacity(d, 'PLAYER');
+                        return cur < cap;
+                    })
+                    : [];
+
+                const changeDeptBox = document.getElementById('dismissal-change-dept-box');
+                if (changeDeptBox) {
+                    if (availableDepts.length > 0) {
+                        changeDeptBox.innerHTML = `
+                            <div class="text-xs font-black text-sky-300 mb-1.5">🔄 採用する部署を変更する（空き定員のある部署へ配属して登用）</div>
+                            <div class="flex flex-col sm:flex-row items-center gap-2">
+                                <select id="dismissal-alt-dept-select" class="w-full sm:flex-1 bg-slate-950 border border-sky-500/60 rounded-xl px-3 py-2 text-xs font-bold text-white">
+                                    ${availableDepts.map(d => {
+                                        const cur = game.getAllDeptEmployeesIncludingTraining(d, 'PLAYER').length;
+                                        const cap = game.getDeptCapacity(d, 'PLAYER');
+                                        return `<option value="${d}">${DEPT_MASTER[d].icon} ${DEPT_MASTER[d].name}（現在 ${cur}/${cap}名・空き${cap - cur}枠）</option>`;
+                                    }).join('')}
+                                </select>
+                                <button onclick="game.confirmChangeDeptAndHire(document.getElementById('dismissal-alt-dept-select').value)" class="w-full sm:w-auto btn-game bg-sky-500 hover:bg-sky-400 text-slate-950 font-black px-5 py-2 rounded-xl text-xs shrink-0">
+                                    🔄 選択した部署へ変更して採用する
+                                </button>
+                            </div>
+                        `;
+                    } else {
+                        changeDeptBox.innerHTML = `
+                            <div class="text-xs font-bold text-slate-400 text-center">
+                                ℹ️ 現在すべての稼働部署が定員上限（全社 ${game.player.employees.length}/${totalCap}名）に達しているため、部署変更での受け入れ枠はありません。
+                            </div>
+                        `;
+                    }
+                }
 
                 document.getElementById('dismissal-new-emp-box').innerHTML = `
                     <div class="text-xs font-black text-emerald-300 mb-1">${source === 'POACH' ? '引き抜き移籍予定社員' : '採用承認済み新入社員'}（配属希望：${DEPT_MASTER[targetDeptId].name}）</div>
