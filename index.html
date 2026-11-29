@@ -67,7 +67,7 @@
             <div class="text-center mb-5">
                 <div class="flex items-center justify-center gap-2 mb-2">
                     <span class="inline-block bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-black px-3 py-1 rounded-full">CORPORATE WARS - 企業陣取り経営SLG</span>
-                    <span class="inline-block bg-slate-800 text-sky-300 border border-sky-500/40 text-xs font-black px-2.5 py-1 rounded-full">Ver. 1.27.0</span>
+                    <span class="inline-block bg-slate-800 text-sky-300 border border-sky-500/40 text-xs font-black px-2.5 py-1 rounded-full">Ver. 1.29.0</span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">🏢 代表取締役社長 就任設定</h1>
                 <p class="text-xs sm:text-sm text-slate-300 mt-1">社長名と初期経営タイプ（5候補から1つ）を選択して会社を設立してください。</p>
@@ -122,7 +122,7 @@
                         🚩 <span id="hdr-stage">STAGE 1 / 15</span>
                     </div>
                 </div>
-                <span class="text-[10px] font-black text-sky-300 bg-slate-800/90 border border-sky-500/40 px-2.5 py-0.5 rounded-md">Ver. 1.27.0</span>
+                <span class="text-[10px] font-black text-sky-300 bg-slate-800/90 border border-sky-500/40 px-2.5 py-0.5 rounded-md">Ver. 1.29.0</span>
             </div>
 
             <!-- 2行目：財務・企業成長・組織・APステータス -->
@@ -338,21 +338,63 @@
     <div id="dismissal-modal" class="fixed inset-0 z-50 hidden bg-slate-950/95 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
         <div class="bg-slate-900 border-2 border-rose-500/70 rounded-2xl max-w-5xl w-full p-5 shadow-2xl my-auto">
             <div class="border-b border-slate-800 pb-3 mb-3">
-                <span class="bg-rose-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded">全社定員上限超過</span>
-                <h2 class="text-lg font-black text-white mt-1">⚠️ 人員整理の選択（既存社員の解雇 または 採用キャンセル）</h2>
-                <p class="text-xs text-slate-300">全社定員上限に達しているため、新しい人材を迎え入れるには既存社員を1名解雇する必要があります（解雇すると同部署メンバーの愛社心が-10低下します）。</p>
+                <span class="bg-rose-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded">社員定員上限超過</span>
+                <h2 class="text-lg font-black text-white mt-1">⚠️ だれかを解雇して雇用しますか？</h2>
+                <p id="dismissal-reason-desc" class="text-xs text-slate-300">定員上限に達しているため、新しい人材を迎え入れるには既存社員を1名解雇する必要があります（解雇すると同部署メンバーの愛社心が大きく低下します）。</p>
             </div>
 
             <div id="dismissal-new-emp-box" class="bg-emerald-950/40 border border-emerald-500/50 rounded-xl p-3 mb-4"></div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <span class="text-xs font-black text-rose-300">解雇する既存社員を1名選択（全パラメーター比較）：</span>
-                <button onclick="game.cancelPendingHire()" class="btn-game bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-4 py-1.5 rounded-xl text-xs">
-                    🚫 新入社員の雇用をキャンセルする（再雇用不可）
+            <!-- ステップ1：確認ダイアログ領域 -->
+            <div id="dismissal-confirm-step" class="bg-slate-800/90 border border-amber-500/50 rounded-xl p-4 mb-3 text-center">
+                <p class="text-sm font-black text-amber-300 mb-3">既存社員のリストから解雇対象者を選択して雇用を進めますか？</p>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button onclick="ui.proceedToDismissalList()" class="btn-game bg-rose-600 hover:bg-rose-500 text-white font-black px-6 py-2.5 rounded-xl text-xs">
+                        ✅ はい、解雇者リストから選択する
+                    </button>
+                    <button onclick="game.cancelPendingHire()" class="btn-game bg-slate-700 hover:bg-slate-600 text-slate-200 font-black px-6 py-2.5 rounded-xl text-xs">
+                        🚫 いいえ、今回の雇用・引き抜きを見送る
+                    </button>
+                </div>
+            </div>
+
+            <!-- ステップ2：解雇者リスト選択領域 -->
+            <div id="dismissal-select-step" class="hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span class="text-xs font-black text-rose-300">解雇する既存社員を1名選択してください（解雇された部署の社員は愛社心が減少します）：</span>
+                    <button onclick="game.cancelPendingHire()" class="btn-game bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-4 py-1.5 rounded-xl text-xs">
+                        🚫 雇用をキャンセルして戻る
+                    </button>
+                </div>
+                <div id="dismissal-existing-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-[50vh] overflow-y-auto custom-scroll pr-1"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 人事部：愛社心向上・他社愛社心低下・社員引き抜きモーダル -->
+    <div id="hr-loyalty-modal" class="fixed inset-0 z-50 hidden bg-slate-950/95 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+        <div class="bg-slate-900 border-2 border-teal-500/70 rounded-2xl max-w-5xl w-full p-5 shadow-2xl my-auto">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+                <div>
+                    <h2 id="hr-loyalty-modal-title" class="text-lg font-black text-white">💖 人事部：愛社心・ヘッドハント工作室</h2>
+                    <p id="hr-loyalty-modal-desc" class="text-xs text-slate-400">社員の愛社心ケア、他社社員の愛社心低下工作、愛社心1〜40の他社社員の引き抜きを行います。</p>
+                </div>
+                <button onclick="ui.closeModal('hr-loyalty-modal')" class="text-slate-400 hover:text-white text-lg font-black px-2">✕</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 mb-3">
+                <button id="hr-subtab-boost" onclick="ui.switchHrSubTab('BOOST')" class="py-1.5 px-2 rounded-lg text-xs font-black bg-teal-600 text-white">
+                    💖 自社愛社心向上（昇給・昇進）
+                </button>
+                <button id="hr-subtab-sabotage" onclick="ui.switchHrSubTab('SABOTAGE')" class="py-1.5 px-2 rounded-lg text-xs font-black text-slate-400 hover:text-white">
+                    📉 他社愛社心低下工作
+                </button>
+                <button id="hr-subtab-poach" onclick="ui.switchHrSubTab('POACH')" class="py-1.5 px-2 rounded-lg text-xs font-black text-slate-400 hover:text-white">
+                    🧲 他社社員引き抜き（愛社心1〜40）
                 </button>
             </div>
 
-            <div id="dismissal-existing-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-[50vh] overflow-y-auto custom-scroll pr-1"></div>
+            <div id="hr-loyalty-modal-body" class="max-h-[62vh] overflow-y-auto custom-scroll pr-1"></div>
         </div>
     </div>
 
@@ -1917,12 +1959,6 @@
                 const cand = this.recruitCandidates[idx];
                 cand.deptId = targetDeptId;
 
-                const deptCap = this.getDeptCapacity(targetDeptId, 'PLAYER');
-                const deptCur = this.getAllDeptEmployeesIncludingTraining(targetDeptId, 'PLAYER').length;
-                if (deptCur >= deptCap) {
-                    return ui.log(`⚠️ ${DEPT_MASTER[targetDeptId].name}は定員（${deptCap}名）に達しています。別の部署を選ぶか定員増を行ってください。`, 'text-amber-400');
-                }
-
                 // 役員合議・社長専決採決
                 const council = this.evaluateCouncilVote(cand, targetDeptId);
                 const voteLines = council.voters.map(v => `${v.role}(${v.name}): ${v.vote ? '⭕賛成' : '❌反対'} - ${v.comment}`).join('\n');
@@ -1937,10 +1973,15 @@
                     return;
                 }
 
-                // 全社総定員チェック
+                // 全社総定員または配属部署定員チェック
                 const totalCap = this.getTotalCapacity('PLAYER');
-                if (this.player.employees.length >= totalCap) {
-                    this.pendingHire = { candidate: cand, targetDeptId, councilSummary: summary };
+                const deptCap = this.getDeptCapacity(targetDeptId, 'PLAYER');
+                const deptCur = this.getAllDeptEmployeesIncludingTraining(targetDeptId, 'PLAYER').length;
+                if (this.player.employees.length >= totalCap || deptCur >= deptCap) {
+                    const reasonText = this.player.employees.length >= totalCap
+                        ? `全社総定員（${totalCap}名）に達しています。`
+                        : `${DEPT_MASTER[targetDeptId].name}の定員（${deptCap}名）に達しています。`;
+                    this.pendingHire = { candidate: cand, targetDeptId, councilSummary: summary, source: 'RECRUIT', reasonText };
                     ui.closeModal('recruit-modal');
                     ui.openDismissalModal();
                     return;
@@ -1973,37 +2014,221 @@
                 if (dIdx === -1) return;
 
                 const dismissed = this.player.employees[dIdx];
+                const dismissedDept = dismissed.deptId;
                 this.player.employees.splice(dIdx, 1);
 
+                // 解雇された部署に所属する社員の愛社心が減少
+                const resignedNames = [];
                 this.player.employees.forEach(e => {
-                    if (e.deptId === dismissed.deptId) {
-                        e.loyalty = Math.max(15, e.loyalty - 12);
+                    if (e.deptId === dismissedDept) {
+                        e.loyalty = Math.max(0, e.loyalty - randInt(15, 22));
+                        if (e.loyalty === 0) {
+                            resignedNames.push(e.name);
+                        }
                     }
                 });
+
+                ui.log(`⚠️ 人員整理により「${dismissed.name}（${DEPT_MASTER[dismissedDept].short}）」を解雇しました。同部署社員の愛社心が大きく低下しました！`, 'text-rose-400 font-bold');
+
+                // 愛社心0になった社員は一身上の都合により自動退職
+                if (resignedNames.length > 0) {
+                    this.player.employees = this.player.employees.filter(e => e.loyalty > 0);
+                    resignedNames.forEach(name => {
+                        ui.log(`🚪 「${name}」は愛社心が0になり、一身上の都合により自主退職しました。`, 'text-rose-400 font-black');
+                    });
+                }
 
                 const avgLoyalty = this.player.employees.length > 0
                     ? this.player.employees.reduce((s, e) => s + e.loyalty, 0) / this.player.employees.length
                     : 80;
-                if (avgLoyalty < 65 || Math.random() < 0.25) {
+                if (avgLoyalty < 60 || Math.random() < 0.25) {
                     this.player.strikeTurns = Math.max(this.player.strikeTurns || 0, 2);
                     ui.log(`🚨 人員整理への反発により社内でストライキが発生しました！（2ターンの間、月次売上が半減します）`, 'text-rose-400 font-black');
                 }
 
-                const { candidate, targetDeptId, councilSummary } = this.pendingHire;
+                const { candidate, targetDeptId, councilSummary, source } = this.pendingHire;
                 this.pendingHire = null;
                 ui.closeModal('dismissal-modal');
-                ui.log(`⚠️ 人員整理により「${dismissed.name}」を解雇しました（同部署の愛社心-12）。`, 'text-rose-400');
-                this.finalizeHire(candidate, targetDeptId, councilSummary);
+
+                // 解雇した社員と別部署へ配属しようとしていてその部署が満員の場合は、解雇して空いた部署へ自動調整
+                let finalDeptId = targetDeptId;
+                const targetCap = this.getDeptCapacity(finalDeptId, 'PLAYER');
+                const targetCur = this.getAllDeptEmployeesIncludingTraining(finalDeptId, 'PLAYER').length;
+                if (targetCur >= targetCap) {
+                    finalDeptId = dismissedDept;
+                }
+
+                if (source === 'POACH') {
+                    candidate.deptId = finalDeptId;
+                    candidate.hiredTurn = this.turn;
+                    candidate.loyalty = randInt(68, 84);
+                    this.player.employees.push(candidate);
+                    ui.log(`🧲 引き抜き成功！「${candidate.name}」が${DEPT_MASTER[finalDeptId].name}（役職：${this.getRankLabel(candidate.rank)} / 月給 ${candidate.salary}万円）へ移籍入社しました！`, 'text-emerald-300 font-black');
+                    ui.updateAll();
+                } else {
+                    this.finalizeHire(candidate, finalDeptId, councilSummary);
+                }
             }
 
             cancelPendingHire() {
                 if (!this.pendingHire) return;
-                const { candidate } = this.pendingHire;
-                this.recruitCandidates = this.recruitCandidates.filter(c => c.id !== candidate.id);
-                this.rejectedCandidateIds.add(candidate.id);
+                const { candidate, source, originalSalary, originalDeptId } = this.pendingHire;
+                if (source !== 'POACH') {
+                    this.recruitCandidates = this.recruitCandidates.filter(c => c.id !== candidate.id);
+                    this.rejectedCandidateIds.add(candidate.id);
+                } else {
+                    // 引き抜き見送り時は元の給与・部署へ戻して相手企業へ返却
+                    if (originalSalary) candidate.salary = originalSalary;
+                    if (originalDeptId) candidate.deptId = originalDeptId;
+                    candidate.rank = 'GENERAL';
+                    this.enemy.employees.push(candidate);
+                }
                 this.pendingHire = null;
                 ui.closeModal('dismissal-modal');
-                ui.log(`🚫 「${candidate.name}」の雇用をキャンセルしました（再雇用不可）。`, 'text-amber-300');
+                ui.log(`🚫 「${candidate.name}」の${source === 'POACH' ? '引き抜き移籍' : '雇用'}を見送りました。`, 'text-amber-300');
+                ui.updateAll();
+            }
+
+            // ==========================================
+            // 人事部新機能：愛社心向上（給料アップ・昇進）・他社愛社心低下・社員引き抜き
+            // ==========================================
+            actionRaiseEmployeeSalary(empId) {
+                if (this.player.ap <= 0) return ui.log('⚠️ 行動力（AP）が不足しています。', 'text-amber-400');
+                const emp = this.player.employees.find(e => e.id === empId);
+                if (!emp) return;
+
+                const raiseAmount = Math.max(5, Math.round(emp.salary * 0.15));
+                const bonusCost = raiseAmount * 6;
+                if (this.player.funds < bonusCost) {
+                    return ui.log(`⚠️ 昇給原資（${bonusCost}万円）が不足しています。`, 'text-rose-400');
+                }
+
+                this.player.ap -= 1;
+                this.player.funds -= bonusCost;
+                emp.salary += raiseAmount;
+                const gain = randInt(16, 25);
+                emp.loyalty = Math.min(100, emp.loyalty + gain);
+
+                this.gainEmployeeExp('HR', 18, 'PLAYER');
+                ui.log(`💴 「${emp.name}」の月給を +${raiseAmount}万円アップ（月給 ${emp.salary}万円）し、愛社心が +${gain} 上昇しました（現在 ${emp.loyalty}%）！`, 'text-emerald-300 font-bold');
+                ui.renderHrLoyaltyModalBody();
+                ui.updateAll();
+            }
+
+            getPreferredDeptForEmployee(emp) {
+                let bestStat = STAT_KEYS[0];
+                let bestVal = -1;
+                STAT_KEYS.forEach(k => {
+                    const v = emp.stats[k] || 0;
+                    if (v > bestVal) {
+                        bestVal = v;
+                        bestStat = k;
+                    }
+                });
+                const matchedDept = Object.values(DEPT_MASTER).find(d => d.mainStat === bestStat);
+                return {
+                    deptId: matchedDept ? matchedDept.id : 'SALES',
+                    deptName: matchedDept ? matchedDept.name : '営業部',
+                    statKey: bestStat,
+                    statLabel: STAT_LABELS[bestStat],
+                    statVal: bestVal
+                };
+            }
+
+            getPoachSuccessChance(enemyEmp, offer = {}) {
+                if (!enemyEmp || enemyEmp.loyalty <= 0 || enemyEmp.loyalty > 40) return 0;
+                const salaryMult = Number(offer.salaryMult || 1.0);
+                const targetDeptId = offer.targetDeptId || enemyEmp.deptId;
+                const offeredRank = offer.offeredRank || 'GENERAL';
+
+                // 基礎成功率：愛社心1〜40が対象（数値が小さいほど基礎成功率が高い）
+                const base = 78 - (enemyEmp.loyalty - 1) * 1.65;
+                const charmBonus = Math.min(10, Math.max(-5, (this.player.charm - 50) * 0.1));
+
+                // 条件提示による増減
+                let salaryBonus = 0;
+                if (salaryMult === 1.5) salaryBonus = 18;
+                else if (salaryMult === 2.0) salaryBonus = 35;
+
+                const pref = this.getPreferredDeptForEmployee(enemyEmp);
+                const deptBonus = (targetDeptId === pref.deptId) ? 15 : -8;
+
+                let rankBonus = 0;
+                if (offeredRank === 'CHIEF') rankBonus = 12;
+                else if (offeredRank === 'MANAGER') rankBonus = 24;
+
+                const total = Math.round(base + charmBonus + salaryBonus + deptBonus + rankBonus);
+                return Math.max(5, Math.min(98, total));
+            }
+
+            actionPoachEnemyEmployee(enemyEmpId, targetDeptId, salaryMult = 1.0, offeredRank = 'GENERAL') {
+                if (this.player.ap <= 0) return ui.log('⚠️ 行動力（AP）が不足しています。', 'text-amber-400');
+                if (this.player.funds < 500) return ui.log('⚠️ 引き抜き支度金（500万円）が不足しています。', 'text-rose-400');
+
+                const eIdx = this.enemy.employees.findIndex(e => e.id === enemyEmpId);
+                if (eIdx === -1) return;
+                const targetEmp = this.enemy.employees[eIdx];
+
+                if (targetEmp.loyalty <= 0 || targetEmp.loyalty > 40) {
+                    return ui.log('⚠️ 引き抜きは愛社心が1〜40の他社社員のみ対象にできます。', 'text-amber-400');
+                }
+
+                const mult = Number(salaryMult) || 1.0;
+                const offer = { targetDeptId, salaryMult: mult, offeredRank };
+
+                this.player.ap -= 1;
+                this.player.funds -= 500;
+                this.gainEmployeeExp('HR', 28, 'PLAYER');
+
+                const chance = this.getPoachSuccessChance(targetEmp, offer);
+                const roll = randInt(1, 100);
+
+                if (roll > chance) {
+                    ui.log(`💦 「${targetEmp.name}（愛社心${targetEmp.loyalty}% / 条件提示後成功率${chance}%）」の引き抜き交渉は不調に終わりました…`, 'text-slate-400');
+                    ui.renderHrLoyaltyModalBody();
+                    ui.updateAll();
+                    return;
+                }
+
+                // 引き抜き成功：相手企業から離脱し提示条件（給与倍率・配属部署・提示役職）を反映
+                this.enemy.employees.splice(eIdx, 1);
+                const originalSalary = targetEmp.salary;
+                const originalDeptId = targetEmp.deptId;
+
+                targetEmp.deptId = targetDeptId;
+                targetEmp.rank = offeredRank;
+                targetEmp.lastPromotedTurn = offeredRank !== 'GENERAL' ? this.turn : null;
+                targetEmp.salary = Math.round(originalSalary * mult);
+                targetEmp.loyalty = randInt(68, 84);
+
+                // 定員満員チェック（全社総定員または配属部署定員）
+                const totalCap = this.getTotalCapacity('PLAYER');
+                const deptCap = this.getDeptCapacity(targetDeptId, 'PLAYER');
+                const deptCur = this.getAllDeptEmployeesIncludingTraining(targetDeptId, 'PLAYER').length;
+
+                if (this.player.employees.length >= totalCap || deptCur >= deptCap) {
+                    const reasonText = this.player.employees.length >= totalCap
+                        ? `社員の総定員（${totalCap}名）が満員のため、だれかを解雇する必要があります。`
+                        : `${DEPT_MASTER[targetDeptId].name}の定員（${deptCap}名）が満員のため、だれかを解雇する必要があります。`;
+                    this.pendingHire = {
+                        candidate: targetEmp,
+                        targetDeptId,
+                        councilSummary: '',
+                        source: 'POACH',
+                        reasonText,
+                        originalSalary,
+                        originalDeptId
+                    };
+                    ui.closeModal('hr-loyalty-modal');
+                    ui.openDismissalModal();
+                    ui.updateAll();
+                    return;
+                }
+
+                targetEmp.hiredTurn = this.turn;
+                this.player.employees.push(targetEmp);
+                ui.log(`🧲🎊 引き抜き成功（成功率${chance}%）！ライバル社の「${targetEmp.name}」が${DEPT_MASTER[targetDeptId].name}（役職：${this.getRankLabel(offeredRank)} / 月給 ${targetEmp.salary}万円）へ移籍入社しました！`, 'text-emerald-300 font-black');
+                ui.renderHrLoyaltyModalBody();
                 ui.updateAll();
             }
 
@@ -2215,6 +2440,22 @@
                 // 6. 営業・全社維持費（自社物件の自然メンテナンスと経験値）
                 this.gainCorpExp(15, 'PLAYER');
 
+                // 6.5 愛社心0社員の一身上の都合による自主退職チェック（自社・ライバル社）
+                const playerZeroLoyalty = this.player.employees.filter(e => e.loyalty <= 0);
+                if (playerZeroLoyalty.length > 0) {
+                    playerZeroLoyalty.forEach(e => {
+                        ui.log(`🚪 「${e.name}（${DEPT_MASTER[e.deptId].short}）」は愛社心が0になったため、一身上の都合を理由に退職しました。`, 'text-rose-400 font-black');
+                    });
+                    this.player.employees = this.player.employees.filter(e => e.loyalty > 0);
+                }
+                const enemyZeroLoyalty = this.enemy.employees.filter(e => e.loyalty <= 0);
+                if (enemyZeroLoyalty.length > 0) {
+                    enemyZeroLoyalty.forEach(e => {
+                        ui.log(`🚪 ライバル社の「${e.name}」が愛社心0のため一身上の都合で退職しました。`, 'text-emerald-300');
+                    });
+                    this.enemy.employees = this.enemy.employees.filter(e => e.loyalty > 0);
+                }
+
                 // 7. ライバル社AIターン
                 this.runEnemyTurn();
 
@@ -2377,6 +2618,8 @@
                 this.currentTab = 'products';
                 this.empSortKey = 'DEFAULT';
                 this.empSortDir = 'DESC';
+                this.empDeptFilter = 'ALL';
+                this.hrSubTab = 'BOOST';
                 this.selectedHexKey = '-6,5';
                 this.mapZoom = 1.0;
                 this.mapPanX = 0;
@@ -2992,12 +3235,21 @@
                         <!-- 4. 人事部 -->
                         <div class="bg-slate-800/80 border border-teal-500/40 rounded-xl p-3">
                             <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
-                                <span class="font-black text-xs text-teal-300">🤝 人事部業務（採用・スカウト・海外研修）</span>
+                                <span class="font-black text-xs text-teal-300">🤝 人事部業務（採用・愛社心管理・他社工作・引き抜き・海外研修）</span>
                                 ${renderExpandBtn('HR')}
                             </div>
                             <div class="flex flex-wrap gap-1.5">
                                 <button onclick="ui.openRecruitModal()" ${!game.hasAvailableRecruitCandidates() ? 'disabled' : ''} class="btn-game bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-1.5 px-2.5 rounded-xl text-[11px]">
                                     ${game.hasAvailableRecruitCandidates() ? `🤝 採用面接・合議 (${game.recruitCandidates.length}名)` : '🤝 採用面接 (4/7/10/1月開催)'}
+                                </button>
+                                <button onclick="ui.openHrLoyaltyModal('BOOST')" class="btn-game bg-pink-600 hover:bg-pink-500 text-white font-bold py-1.5 px-2.5 rounded-xl text-[11px]">
+                                    💖 愛社心向上（昇給・昇進）
+                                </button>
+                                <button onclick="ui.openHrLoyaltyModal('SABOTAGE')" class="btn-game bg-rose-600 hover:bg-rose-500 text-white font-bold py-1.5 px-2.5 rounded-xl text-[11px]">
+                                    📉 他社愛社心低下
+                                </button>
+                                <button onclick="ui.openHrLoyaltyModal('POACH')" class="btn-game bg-purple-600 hover:bg-purple-500 text-white font-bold py-1.5 px-2.5 rounded-xl text-[11px]">
+                                    🧲 社員引き抜き (${game.enemy.employees.filter(e => e.loyalty >= 1 && e.loyalty <= 40).length}名対象)
                                 </button>
                                 <button onclick="game.actionHeadhunting()" ${(game.player.headhuntCooldown || 0) > 0 || ap <= 0 || funds < 500 ? 'disabled' : ''} class="btn-game bg-amber-600 hover:bg-amber-500 text-white font-bold py-1.5 px-2.5 rounded-xl text-[11px]">
                                     ${(game.player.headhuntCooldown || 0) > 0 ? `🎯 ヘッドハント (あと${game.player.headhuntCooldown}T)` : '🎯 ヘッドハンティング (500万/AP1)'}
@@ -3085,6 +3337,11 @@
             }
 
             // 「全社員」タブ
+            setEmployeeDeptFilter(deptId) {
+                this.empDeptFilter = deptId;
+                this.renderCurrentTab();
+            }
+
             setEmployeeSort(key) {
                 if (this.empSortKey === key) {
                     this.empSortDir = this.empSortDir === 'DESC' ? 'ASC' : 'DESC';
@@ -3096,7 +3353,10 @@
             }
 
             getSortedEmployees() {
-                const list = [...game.player.employees];
+                let list = [...game.player.employees];
+                if (this.empDeptFilter && this.empDeptFilter !== 'ALL') {
+                    list = list.filter(e => e.deptId === this.empDeptFilter);
+                }
                 const key = this.empSortKey;
                 if (key === 'DEFAULT') return list;
 
@@ -3141,12 +3401,22 @@
                 const sortOptions = [
                     { key: 'DEFAULT', label: '入社順' },
                     { key: 'RANK', label: '役職' },
-                    { key: 'DEPT', label: '部署' },
+                    { key: 'DEPT', label: '部署順' },
                     { key: 'LV', label: 'Lv' },
                     ...STAT_KEYS.map(k => ({ key: k, label: STAT_LABELS[k] })),
                     { key: 'LOYALTY', label: '愛社心' },
                     { key: 'SALARY', label: '月給' },
                     { key: 'AGE', label: '年齢' }
+                ];
+
+                const deptTabs = [
+                    { id: 'ALL', label: `全部署 (${game.player.employees.length})` },
+                    ...Object.keys(DEPT_MASTER)
+                        .filter(d => (game.player.deptLevels[d] || 0) > 0)
+                        .map(d => ({
+                            id: d,
+                            label: `${DEPT_MASTER[d].icon}${DEPT_MASTER[d].short} (${game.player.employees.filter(e => e.deptId === d).length})`
+                        }))
                 ];
 
                 area.innerHTML = `
@@ -3160,24 +3430,42 @@
                             </button>
                         </div>
 
-                        <!-- パラメーター別ソートバー -->
-                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2">
-                            <div class="flex items-center justify-between mb-1.5">
-                                <span class="text-[10px] font-black text-sky-300"><i class="fa-solid fa-arrow-down-wide-short mr-1"></i>並び替え（再クリックで昇順/降順切替）</span>
-                                <span class="text-[10px] text-slate-400">現在：${sortOptions.find(o => o.key === this.empSortKey)?.label || '入社順'} (${this.empSortDir === 'DESC' ? '高い順' : '低い順'})</span>
+                        <!-- 部署ごとの絞り込み・ソートタブ -->
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2 space-y-2">
+                            <div>
+                                <div class="text-[10px] font-black text-emerald-300 mb-1"><i class="fa-solid fa-building-user mr-1"></i>部署ごとの表示切替（部署別ソート）</div>
+                                <div class="flex flex-wrap gap-1">
+                                    ${deptTabs.map(dt => {
+                                        const isSel = this.empDeptFilter === dt.id;
+                                        return `
+                                            <button onclick="ui.setEmployeeDeptFilter('${dt.id}')" class="px-2 py-1 rounded-lg text-[10px] font-black border transition-all ${isSel ? 'bg-emerald-500 text-slate-950 border-emerald-300 shadow' : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'}">
+                                                ${dt.label}
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
                             </div>
-                            <div class="flex flex-wrap gap-1">
-                                ${sortOptions.map(opt => {
-                                    const active = this.empSortKey === opt.key;
-                                    const arrow = active ? (this.empSortDir === 'DESC' ? ' ▼' : ' ▲') : '';
-                                    return `
-                                        <button onclick="ui.setEmployeeSort('${opt.key}')" class="px-2 py-1 rounded-lg text-[10px] font-black border transition-all ${active ? 'bg-amber-500 text-slate-950 border-amber-300 shadow' : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'}">
-                                            ${opt.label}${arrow}
-                                        </button>
-                                    `;
-                                }).join('')}
+
+                            <div class="border-t border-slate-800 pt-1.5">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-[10px] font-black text-sky-300"><i class="fa-solid fa-arrow-down-wide-short mr-1"></i>パラメーター並び替え（再クリックで昇順/降順切替）</span>
+                                    <span class="text-[10px] text-slate-400">現在：${sortOptions.find(o => o.key === this.empSortKey)?.label || '入社順'} (${this.empSortDir === 'DESC' ? '高い順' : '低い順'})</span>
+                                </div>
+                                <div class="flex flex-wrap gap-1">
+                                    ${sortOptions.map(opt => {
+                                        const active = this.empSortKey === opt.key;
+                                        const arrow = active ? (this.empSortDir === 'DESC' ? ' ▼' : ' ▲') : '';
+                                        return `
+                                            <button onclick="ui.setEmployeeSort('${opt.key}')" class="px-2 py-1 rounded-lg text-[10px] font-black border transition-all ${active ? 'bg-amber-500 text-slate-950 border-amber-300 shadow' : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'}">
+                                                ${opt.label}${arrow}
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
                             </div>
                         </div>
+
+                        ${emps.length === 0 ? '<div class="text-xs text-slate-400 text-center py-6 bg-slate-800/40 rounded-xl border border-slate-800">該当する部署に在籍している社員はいません。</div>' : ''}
 
                         ${emps.map(emp => {
                             const dept = DEPT_MASTER[emp.deptId];
@@ -3526,9 +3814,13 @@
 
             openDismissalModal() {
                 if (!game.pendingHire) return;
-                const { candidate, targetDeptId } = game.pendingHire;
+                const { candidate, targetDeptId, source, reasonText } = game.pendingHire;
+                document.getElementById('dismissal-reason-desc').textContent = `${reasonText || '定員上限に達しています。'} 新しい人材を迎え入れるには既存社員を1名解雇する必要があります（解雇された部署に所属する社員の愛社心が減少します）。`;
+                document.getElementById('dismissal-confirm-step').classList.remove('hidden');
+                document.getElementById('dismissal-select-step').classList.add('hidden');
+
                 document.getElementById('dismissal-new-emp-box').innerHTML = `
-                    <div class="text-xs font-black text-emerald-300 mb-1">採用承認済み新入社員（配属予定：${DEPT_MASTER[targetDeptId].name}）</div>
+                    <div class="text-xs font-black text-emerald-300 mb-1">${source === 'POACH' ? '引き抜き移籍予定社員' : '採用承認済み新入社員'}（配属希望：${DEPT_MASTER[targetDeptId].name}）</div>
                     <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span class="font-black text-white text-sm">${candidate.name}（${candidate.age}歳 / Lv.${candidate.lv} / 成長:${candidate.growth}）</span>
                         <div class="flex flex-wrap gap-1.5">
@@ -3542,7 +3834,7 @@
                         <div class="flex items-center justify-between">
                             <div>
                                 <span class="font-black text-xs text-white">${emp.name}</span>
-                                <span class="text-[10px] text-slate-400 ml-1">${DEPT_MASTER[emp.deptId].short} / ${game.getRankLabel(emp.rank)} / Lv.${emp.lv}</span>
+                                <span class="text-[10px] text-slate-400 ml-1">${DEPT_MASTER[emp.deptId].short} / ${game.getRankLabel(emp.rank)} / Lv.${emp.lv} / 愛社心:${emp.loyalty}%</span>
                             </div>
                             <button onclick="game.confirmDismissAndHire('${emp.id}')" class="btn-game bg-rose-600 hover:bg-rose-500 text-white font-black px-2.5 py-1 rounded-lg text-[11px]">
                                 解雇して入替
@@ -3555,6 +3847,236 @@
                 `).join('');
 
                 document.getElementById('dismissal-modal').classList.remove('hidden');
+            }
+
+            proceedToDismissalList() {
+                document.getElementById('dismissal-confirm-step').classList.add('hidden');
+                document.getElementById('dismissal-select-step').classList.remove('hidden');
+            }
+
+            // 人事部：愛社心向上・他社愛社心低下・社員引き抜きモーダル
+            openHrLoyaltyModal(subTab = 'BOOST') {
+                this.hrSubTab = subTab;
+                this.switchHrSubTab(subTab);
+                document.getElementById('hr-loyalty-modal').classList.remove('hidden');
+            }
+
+            switchHrSubTab(subTab) {
+                this.hrSubTab = subTab;
+                ['BOOST', 'SABOTAGE', 'POACH'].forEach(key => {
+                    const btn = document.getElementById(`hr-subtab-${key.toLowerCase()}`);
+                    if (!btn) return;
+                    if (key === subTab) {
+                        btn.className = 'py-1.5 px-2 rounded-lg text-xs font-black bg-teal-600 text-white';
+                    } else {
+                        btn.className = 'py-1.5 px-2 rounded-lg text-xs font-black text-slate-400 hover:text-white';
+                    }
+                });
+                this.renderHrLoyaltyModalBody();
+            }
+
+            renderHrLoyaltyModalBody() {
+                const body = document.getElementById('hr-loyalty-modal-body');
+                if (!body) return;
+                const ap = game.player.ap;
+                const funds = game.player.funds;
+
+                if (this.hrSubTab === 'BOOST') {
+                    body.innerHTML = `
+                        <div class="space-y-2.5">
+                            <div class="bg-slate-800/80 border border-pink-500/40 rounded-xl p-2.5 text-xs text-slate-300">
+                                💖 <b>愛社心向上（給料アップ・昇進）</b>：愛社心が0になると一身上の都合で自主退職します。昇給（AP1・昇給原資消費）または条件を満たしている社員の昇進（AP消費なし）で愛社心を回復・向上できます。
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                                ${game.player.employees.map(emp => {
+                                    const dept = DEPT_MASTER[emp.deptId];
+                                    const promo = game.getPromotionStatus(emp);
+                                    const raiseAmt = Math.max(5, Math.round(emp.salary * 0.15));
+                                    const raiseCost = raiseAmt * 6;
+                                    const canRaise = ap > 0 && funds >= raiseCost && emp.loyalty < 100;
+                                    return `
+                                        <div class="bg-slate-800 border ${emp.loyalty <= 35 ? 'border-rose-500/70' : 'border-slate-700'} rounded-xl p-3 flex flex-col justify-between gap-2">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <div class="flex items-center gap-2">
+                                                    ${renderAvatarSVG(emp.avatarSeed, emp.gender, 38)}
+                                                    <div>
+                                                        <div class="font-black text-xs text-white">${emp.name} <span class="text-[10px] text-amber-300">(${game.getRankLabel(emp.rank)})</span></div>
+                                                        <div class="text-[11px] text-slate-400">${dept.short} / Lv.${emp.lv} / 月給 ${emp.salary}万円</div>
+                                                    </div>
+                                                </div>
+                                                <div class="text-right">
+                                                    <div class="text-[10px] text-slate-400">愛社心</div>
+                                                    <div class="font-black text-sm ${emp.loyalty <= 35 ? 'text-rose-400' : (emp.loyalty >= 80 ? 'text-emerald-300' : 'text-amber-300')}">${emp.loyalty}%</div>
+                                                </div>
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-700/80">
+                                                <button onclick="game.actionRaiseEmployeeSalary('${emp.id}')" ${!canRaise ? 'disabled' : ''} class="btn-game bg-emerald-600 hover:bg-emerald-500 text-white font-black py-1.5 px-2 rounded-lg text-[11px]">
+                                                    💴 給料UP (+${raiseAmt}万 / 費${raiseCost}万 / AP1)
+                                                </button>
+                                                <button onclick="game.promoteEmployee('${emp.id}'); ui.renderHrLoyaltyModalBody();" ${!promo.canPromote ? 'disabled' : ''} class="btn-game bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-1.5 px-2 rounded-lg text-[11px]">
+                                                    ${promo.canPromote ? `🎖️ ${promo.nextRank.label}へ昇進` : promo.reason}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else if (this.hrSubTab === 'SABOTAGE') {
+                    body.innerHTML = `
+                        <div class="space-y-3">
+                            <div class="bg-rose-950/40 border border-rose-500/40 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+                                <div class="text-xs">
+                                    <div class="font-black text-rose-300">🌐 他社全体・愛社心低下工作（現在自社魅力：${game.player.charm}）</div>
+                                    <p class="text-[11px] text-slate-300 mt-0.5">ライバル社の複数社員（ランダム）の愛社心を同時に低下させます。低下量は自社の魅力値に応じて増加します。</p>
+                                </div>
+                                <button onclick="game.actionSabotageEnemyLoyaltyAll()" ${ap <= 0 || funds < 450 || game.enemy.employees.length === 0 ? 'disabled' : ''} class="btn-game bg-rose-600 hover:bg-rose-500 text-white font-black px-4 py-2 rounded-xl text-xs shrink-0">
+                                    📉 他社全体へ工作実行 (450万円 / AP1)
+                                </button>
+                            </div>
+
+                            <div class="text-xs font-black text-amber-300">🎯 個人対象・愛社心低下工作（全体工作より高効果・自社魅力 ${game.player.charm} で効果変動）</div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                                ${game.enemy.employees.map(emp => {
+                                    const dept = DEPT_MASTER[emp.deptId];
+                                    return `
+                                        <div class="bg-slate-800 border border-slate-700 rounded-xl p-3 flex items-center justify-between gap-2">
+                                            <div class="flex items-center gap-2.5">
+                                                ${renderAvatarSVG(emp.avatarSeed, emp.gender, 38)}
+                                                <div class="text-xs">
+                                                    <div class="font-black text-white">${emp.name} <span class="text-[10px] text-rose-300">(${dept.short} / Lv.${emp.lv})</span></div>
+                                                    <div class="text-[11px] text-slate-300">現在愛社心：<b class="${emp.loyalty <= 40 ? 'text-amber-300' : 'text-white'}">${emp.loyalty}%</b> ${emp.loyalty <= 40 ? '<span class="text-[10px] bg-purple-600 text-white px-1.5 py-0.2 rounded ml-1">引き抜き圏内</span>' : ''}</div>
+                                                </div>
+                                            </div>
+                                            <button onclick="game.actionSabotageEnemyLoyaltySingle('${emp.id}')" ${ap <= 0 || funds < 350 ? 'disabled' : ''} class="btn-game bg-rose-700 hover:bg-rose-600 text-white font-black px-3 py-1.5 rounded-lg text-[11px] shrink-0">
+                                                🎯 個人工作 (350万/AP1)
+                                            </button>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else if (this.hrSubTab === 'POACH') {
+                    const targets = game.enemy.employees.filter(e => e.loyalty >= 1 && e.loyalty <= 40);
+                    const activeDepts = Object.keys(DEPT_MASTER).filter(d => (game.player.deptLevels[d] || 0) > 0);
+
+                    body.innerHTML = `
+                        <div class="space-y-3">
+                            <div class="bg-purple-950/40 border border-purple-500/40 rounded-xl p-3 text-xs text-slate-300">
+                                🧲 <b>社員引き抜き（対象：愛社心 1〜40 の他社社員）</b><br>
+                                相手の全パラメーターを確認し、<b>①給料（現状維持 / 1.5倍 / 2倍）</b>・<b>②雇用部署（最大パラメーター項目が希望部署）</b>・<b>③役職（平社員 / 係長 / 課長）</b>の条件を提示して引き抜きを実行します（費用 500万円 / AP 1）。好条件を提示すると愛社心が高めの社員でも成功率が大きく上昇します。
+                            </div>
+
+                            ${targets.length === 0 ? `
+                                <div class="bg-slate-800/60 border border-slate-700 rounded-xl p-6 text-center text-xs text-slate-400">
+                                    現在、愛社心が 1〜40 の引き抜き対象となるライバル社社員はいません。<br>
+                                    先に「他社愛社心低下工作」で相手社員の愛社心を 1〜40 まで低下させてください。
+                                </div>
+                            ` : `
+                                <div class="grid grid-cols-1 gap-3">
+                                    ${targets.map(emp => {
+                                        const pref = game.getPreferredDeptForEmployee(emp);
+                                        const defaultDept = activeDepts.includes(pref.deptId) ? pref.deptId : activeDepts[0];
+                                        const initChance = game.getPoachSuccessChance(emp, {
+                                            salaryMult: 1.0,
+                                            targetDeptId: defaultDept,
+                                            offeredRank: 'GENERAL'
+                                        });
+                                        return `
+                                            <div class="bg-slate-800 border border-purple-500/50 rounded-xl p-3.5 flex flex-col gap-2.5">
+                                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                                    <div class="flex items-center gap-2.5">
+                                                        ${renderAvatarSVG(emp.avatarSeed, emp.gender, 44)}
+                                                        <div>
+                                                            <div class="flex flex-wrap items-center gap-1.5">
+                                                                <span class="font-black text-sm text-white">${emp.name}</span>
+                                                                <span class="text-[10px] font-black px-2 py-0.5 rounded bg-rose-950 text-rose-200 border border-rose-500/40">現所属：${DEPT_MASTER[emp.deptId].short}</span>
+                                                                <span class="text-[10px] font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">希望部署：${pref.deptName}（${pref.statLabel}${pref.statVal}）</span>
+                                                            </div>
+                                                            <div class="text-[11px] text-slate-300 mt-0.5">
+                                                                ${emp.age}歳 ／ Lv.${emp.lv} ／ 現月給：<b>${emp.salary}万円</b> ／ 現愛社心：<b class="text-rose-300">${emp.loyalty}%</b>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="bg-purple-950 border border-purple-400/60 px-3 py-1.5 rounded-xl text-center shrink-0">
+                                                        <div class="text-[10px] text-purple-200">条件提示後・成功率</div>
+                                                        <div id="poach-chance-${emp.id}" class="text-base font-black text-amber-300">${initChance}%</div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- 全7パラメーター表示 -->
+                                                <div class="grid grid-cols-4 sm:grid-cols-7 gap-1 text-[10px]">
+                                                    ${STAT_KEYS.map(k => {
+                                                        const isMax = k === pref.statKey;
+                                                        return `
+                                                            <div class="bg-slate-950 px-1.5 py-1 rounded text-center border ${isMax ? 'border-amber-400 ring-1 ring-amber-400/40' : 'border-slate-800'}">
+                                                                <div class="${isMax ? 'text-amber-300 font-bold' : 'text-slate-400'}">${STAT_LABELS[k]}${isMax ? '★' : ''}</div>
+                                                                <div class="font-black text-xs ${isMax ? 'text-amber-300' : 'text-white'}">${emp.stats[k]}</div>
+                                                            </div>
+                                                        `;
+                                                    }).join('')}
+                                                </div>
+
+                                                <!-- 条件提示コントロール（給料・雇用部署・役職） -->
+                                                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-700 items-end">
+                                                    <div>
+                                                        <label class="block text-[10px] font-bold text-emerald-300 mb-0.5">💴 提示給料</label>
+                                                        <select id="poach-salary-${emp.id}" onchange="ui.updatePoachChancePreview('${emp.id}')" class="w-full bg-slate-950 border border-slate-600 rounded-lg px-2 py-1.5 text-xs text-white font-bold">
+                                                            <option value="1.0" selected>現状維持 (${emp.salary}万/月)</option>
+                                                            <option value="1.5">1.5倍 (${Math.round(emp.salary * 1.5)}万/月) [+18%]</option>
+                                                            <option value="2.0">2.0倍 (${Math.round(emp.salary * 2.0)}万/月) [+35%]</option>
+                                                        </select>
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-[10px] font-bold text-sky-300 mb-0.5">🏢 雇用部署（希望：${pref.deptName}）</label>
+                                                        <select id="poach-dept-${emp.id}" onchange="ui.updatePoachChancePreview('${emp.id}')" class="w-full bg-slate-950 border border-slate-600 rounded-lg px-2 py-1.5 text-xs text-white font-bold">
+                                                            ${activeDepts.map(d => {
+                                                                const cur = game.getAllDeptEmployeesIncludingTraining(d, 'PLAYER').length;
+                                                                const cap = game.getDeptCapacity(d, 'PLAYER');
+                                                                const isPref = d === pref.deptId;
+                                                                return `<option value="${d}" ${d === defaultDept ? 'selected' : ''}>${DEPT_MASTER[d].name}${isPref ? '★希望' : ''} (${cur}/${cap}名)</option>`;
+                                                            }).join('')}
+                                                        </select>
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-[10px] font-bold text-amber-300 mb-0.5">🎖️ 提示役職</label>
+                                                        <select id="poach-rank-${emp.id}" onchange="ui.updatePoachChancePreview('${emp.id}')" class="w-full bg-slate-950 border border-slate-600 rounded-lg px-2 py-1.5 text-xs text-white font-bold">
+                                                            <option value="GENERAL" selected>平社員 (基準)</option>
+                                                            <option value="CHIEF">係長 [+12%]</option>
+                                                            <option value="MANAGER">課長 [+24%]</option>
+                                                        </select>
+                                                    </div>
+                                                    <button onclick="game.actionPoachEnemyEmployee('${emp.id}', document.getElementById('poach-dept-${emp.id}').value, document.getElementById('poach-salary-${emp.id}').value, document.getElementById('poach-rank-${emp.id}').value)" ${ap <= 0 || funds < 500 ? 'disabled' : ''} class="w-full btn-game bg-purple-600 hover:bg-purple-500 text-white font-black py-1.5 px-3 rounded-lg text-xs">
+                                                        🧲 条件提示して引き抜く (500万/AP1)
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            `}
+                        </div>
+                    `;
+                }
+            }
+
+            updatePoachChancePreview(empId) {
+                const emp = game.enemy.employees.find(e => e.id === empId);
+                if (!emp) return;
+                const salaryEl = document.getElementById(`poach-salary-${empId}`);
+                const deptEl = document.getElementById(`poach-dept-${empId}`);
+                const rankEl = document.getElementById(`poach-rank-${empId}`);
+                const chanceEl = document.getElementById(`poach-chance-${empId}`);
+                if (!salaryEl || !deptEl || !rankEl || !chanceEl) return;
+
+                const chance = game.getPoachSuccessChance(emp, {
+                    salaryMult: Number(salaryEl.value),
+                    targetDeptId: deptEl.value,
+                    offeredRank: rankEl.value
+                });
+                chanceEl.textContent = `${chance}%`;
             }
 
             openSwapDeptModal() {
