@@ -67,7 +67,7 @@
             <div class="text-center mb-5">
                 <div class="flex items-center justify-center gap-2 mb-2">
                     <span class="inline-block bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-black px-3 py-1 rounded-full">CORPORATE WARS - 企業陣取り経営SLG</span>
-                    <span class="inline-block bg-slate-800 text-sky-300 border border-sky-500/40 text-xs font-black px-2.5 py-1 rounded-full">Ver. 1.30.0</span>
+                    <span class="inline-block bg-slate-800 text-sky-300 border border-sky-500/40 text-xs font-black px-2.5 py-1 rounded-full">Ver. 1.30.1</span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">🏢 代表取締役社長 就任設定</h1>
                 <p class="text-xs sm:text-sm text-slate-300 mt-1">社長名と初期経営タイプ（5候補から1つ）を選択して会社を設立してください。</p>
@@ -122,7 +122,7 @@
                         🚩 <span id="hdr-stage">STAGE 1 / 15</span>
                     </div>
                 </div>
-                <span class="text-[10px] font-black text-sky-300 bg-slate-800/90 border border-sky-500/40 px-2.5 py-0.5 rounded-md">Ver. 1.30.0</span>
+                <span class="text-[10px] font-black text-sky-300 bg-slate-800/90 border border-sky-500/40 px-2.5 py-0.5 rounded-md">Ver. 1.30.1</span>
             </div>
 
             <!-- 2行目：財務・企業成長・組織・APステータス -->
@@ -1834,6 +1834,452 @@
                 if (movedCount > 0) {
                     ui.log(`🔄 組織改編を実施し、${movedCount}名の社員の配属部署を変更しました！`, 'text-sky-300 font-bold');
                 }
+                ui.updateAll();
+            }
+
+            // ==========================================
+            // 物件買収・商談RPGバトル・敵施設直接攻撃
+            // ==========================================
+            actionAcquireOrAttackHex(hexKey) {
+                if (this.gameOver) return;
+                const hex = this.hexMap.get(hexKey);
+                if (!hex || hex.owner === 'PLAYER') return;
+                if (this.player.ap <= 0) return ui.log('⚠️ 行動力（AP）が不足しています。', 'text-amber-400');
+                if (!this.isAdjacentToOwner(hex, 'PLAYER')) {
+                    return ui.log('⚠️ 自社拠点・物件に隣接していないヘックスは対象にできません。', 'text-amber-400');
+                }
+
+                const salesEmps = this.getDeptEmployees('SALES', 'PLAYER');
+                if (salesEmps.length === 0) {
+                    return ui.log('⚠️ 営業部に稼働中の社員がいません。', 'text-rose-400');
+                }
+
+                // 中立物件の買収交渉
+                if (hex.owner === 'NEUTRAL') {
+                    const cost = Math.round(hex.hp * 2.2);
+                    if (this.player.funds < cost) {
+                        return ui.log(`⚠️ 買収資金（${cost}万円）が不足しています。`, 'text-rose-400');
+                    }
+                    this.player.ap -= 1;
+                    this.player.funds -= cost;
+
+                    const negPower = salesEmps.reduce((s, e) => s + this.getEffectiveStat(e, 'negotiation'), 0)
+                        + Math.round((this.player.presStats.negotiation || 80) * 0.45);
+                    const dmg = Math.max(40, Math.round(negPower * 0.72 + randInt(15, 35)));
+                    hex.hp = Math.max(0, hex.hp - dmg);
+
+                    this.gainEmployeeExp('SALES', 22, 'PLAYER');
+                    this.gainCorpExp(25, 'PLAYER');
+
+                    if (hex.hp === 0) {
+                        hex.owner = 'PLAYER';
+                        hex.hp = hex.maxHp;
+                        hex.acquiredTurn = this.turn;
+                        hex.investedAmount = 0;
+                        this.gainCorpExp(35, 'PLAYER');
+                        ui.log(`🏢✨ 営業部の交渉により中立物件「${hex.propType.name}」を買収しました！（毎月 +${hex.income}万円）`, 'text-emerald-300 font-black');
+                        this.checkVictoryDefeat();
+                    } else {
+                        ui.log(`💼 「${hex.propType.name}」の買収交渉を進めました（買収進捗 -${dmg} / 残り耐久 ${hex.hp}/${hex.maxHp}）。`, 'text-sky-300');
+                    }
+                    ui.updateAll();
+                    return;
+                }
+
+                // ライバル社の部門施設への直接攻撃
+                if (hex.owner === 'ENEMY' && hex.type === 'DEPT') {
+                    const cost = 450;
+                    if (this.player.funds < cost) {
+                        return ui.log(`⚠️ 攻撃工作資金（${cost}万円）が不足しています。`, 'text-rose-400');
+                    }
+                    this.player.ap -= 1;
+                    this.player.funds -= cost;
+
+                    if (this.enemy.hackingDefenseActive) {
+                        this.enemy.hackingDefenseActive = false;
+                        ui.log(`🛡️ ライバル社のハッキング防御が発動し、施設への直接攻撃が防がれました！`, 'text-amber-300 font-bold');
+                        ui.updateAll();
+                        return;
+                    }
+
+                    const negPower = salesEmps.reduce((s, e) => s + this.getEffectiveStat(e, 'negotiation'), 0)
+                        + Math.round((this.player.presStats.negotiation || 80) * 0.45);
+                    const dmg = Math.max(45, Math.round(negPower * 0.65 + randInt(20, 40)));
+                    hex.hp = Math.max(0, hex.hp - dmg);
+
+                    this.gainEmployeeExp('SALES', 28, 'PLAYER');
+                    this.gainCorpExp(30, 'PLAYER');
+
+                    const deptName = DEPT_MASTER[hex.deptId].name;
+                    if (hex.hp === 0) {
+                        this.enemy.deptLevels[hex.deptId] = 0;
+                        hex.owner = 'PLAYER';
+                        hex.type = 'PROPERTY';
+                        const prop = PROPERTY_TYPES[PROPERTY_TYPES.length - 3];
+                        hex.propType = prop;
+                        hex.deptId = null;
+                        hex.hp = prop.baseHp;
+                        hex.maxHp = prop.baseHp;
+                        hex.income = prop.baseIncome;
+                        hex.acquiredTurn = this.turn;
+                        hex.investedAmount = 0;
+                        ui.log(`💥🏆 ライバル社の「${deptName}」を完全制圧し、自社領域（${prop.name}）へ転換しました！`, 'text-amber-300 font-black');
+                        this.checkVictoryDefeat();
+                    } else {
+                        ui.log(`💥 ライバル社「${deptName}」へ直接攻撃！耐久 -${dmg}（残り ${hex.hp}/${hex.maxHp}）`, 'text-rose-300 font-bold');
+                    }
+                    ui.updateAll();
+                    return;
+                }
+
+                // ライバル社所有物件へのRPG商談バトル
+                if (hex.owner === 'ENEMY' && hex.type === 'PROPERTY') {
+                    const cost = 350;
+                    if (this.player.funds < cost) {
+                        return ui.log(`⚠️ 商談バトル資金（${cost}万円）が不足しています。`, 'text-rose-400');
+                    }
+                    this.player.ap -= 1;
+                    this.player.funds -= cost;
+                    this.startNegotiationBattle('PLAYER', hex);
+                    ui.updateAll();
+                }
+            }
+
+            startNegotiationBattle(attackerSide, targetHex) {
+                const pSales = this.getDeptEmployees('SALES', 'PLAYER');
+                const eSales = this.getDeptEmployees('SALES', 'ENEMY');
+
+                const pAce = [...pSales].sort((a, b) => this.getEffectiveStat(b, 'negotiation') - this.getEffectiveStat(a, 'negotiation'))[0]
+                    || this.player.employees[0]
+                    || this.createEmployee({ deptId: 'SALES' });
+
+                const eAce = [...eSales].sort((a, b) => this.getEffectiveStat(b, 'negotiation') - this.getEffectiveStat(a, 'negotiation'))[0]
+                    || this.enemy.employees[0]
+                    || this.createEmployee({ deptId: 'SALES' });
+
+                const pMaxHp = Math.max(100, 80 + this.getEffectiveStat(pAce, 'leadership') + pAce.lv * 12);
+                const eMaxHp = Math.max(100, 80 + this.getEffectiveStat(eAce, 'leadership') + eAce.lv * 12);
+
+                const battle = {
+                    attackerSide,
+                    targetHex,
+                    pAce,
+                    eAce,
+                    pHp: pMaxHp,
+                    pMaxHp,
+                    eHp: eMaxHp,
+                    eMaxHp,
+                    round: 1
+                };
+                this.activeBattle = battle;
+                ui.openBattleModal(battle);
+
+                const stepInterval = setInterval(() => {
+                    if (!this.activeBattle) {
+                        clearInterval(stepInterval);
+                        return;
+                    }
+                    const pAtk = Math.max(18, Math.round(this.getEffectiveStat(pAce, 'negotiation') * 0.34 + this.getEffectiveStat(pAce, 'presentation') * 0.16 + randInt(8, 22)));
+                    const eAtk = Math.max(16, Math.round(this.getEffectiveStat(eAce, 'negotiation') * 0.32 + this.getEffectiveStat(eAce, 'presentation') * 0.15 + randInt(8, 20)));
+
+                    battle.eHp = Math.max(0, battle.eHp - pAtk);
+                    let logLine = `<span class="text-blue-300 font-bold">[R${battle.round}] ${pAce.name}のロジカル提案！相手へ ${pAtk} ダメージ！</span>`;
+
+                    if (battle.eHp > 0) {
+                        battle.pHp = Math.max(0, battle.pHp - eAtk);
+                        logLine += ` ／ <span class="text-rose-300">${eAce.name}の切り返し！${eAtk} ダメージ</span>`;
+                    }
+
+                    ui.updateBattleModal(battle, logLine);
+                    battle.round += 1;
+
+                    if (battle.eHp <= 0 || battle.pHp <= 0 || battle.round > 12) {
+                        clearInterval(stepInterval);
+                        const playerWon = battle.eHp <= 0 || (battle.pHp >= battle.eHp);
+
+                        if (playerWon) {
+                            targetHex.owner = 'PLAYER';
+                            targetHex.hp = targetHex.maxHp;
+                            targetHex.acquiredTurn = this.turn;
+                            targetHex.investedAmount = 0;
+                            this.gainEmployeeExp('SALES', 35, 'PLAYER');
+                            this.gainCorpExp(40, 'PLAYER');
+                            ui.finishBattleModal(true, `🎉 商談バトル勝利！「${targetHex.propType.name}」の買収奪取に成功しました！`);
+                            ui.log(`⚔️🏆 商談バトル勝利！ライバル社から「${targetHex.propType.name}」を奪取しました！`, 'text-emerald-300 font-black');
+                        } else {
+                            if (attackerSide === 'ENEMY' && targetHex.owner === 'PLAYER') {
+                                targetHex.owner = 'ENEMY';
+                                targetHex.hp = targetHex.maxHp;
+                                targetHex.acquiredTurn = this.turn;
+                                ui.log(`⚔️💦 防衛商談に敗れ、「${targetHex.propType.name}」をライバル社に奪われました…`, 'text-rose-400 font-bold');
+                            } else {
+                                ui.log(`⚔️💦 「${targetHex.propType.name}」の商談バトルは交渉不調に終わりました。`, 'text-slate-400');
+                            }
+                            this.gainEmployeeExp('SALES', 15, 'PLAYER');
+                            ui.finishBattleModal(false, `💦 商談バトル敗北…相手企業の防衛ラインを突破できませんでした。`);
+                        }
+
+                        this.checkVictoryDefeat();
+                        ui.updateAll();
+                    }
+                }, 420);
+            }
+
+            // ==========================================
+            // 定期採用・合議採決・定員超過解雇・役職昇進
+            // ==========================================
+            isRegularRecruitMonth() {
+                return [4, 7, 10, 1].includes(this.month);
+            }
+
+            hasAvailableRecruitCandidates() {
+                return Array.isArray(this.recruitCandidates) && this.recruitCandidates.length > 0;
+            }
+
+            refreshRecruitCandidates(type = 'NEW_GRAD', force = false) {
+                if (!force && this.hasAvailableRecruitCandidates()) return;
+                this.recruitType = type;
+                const count = Math.min(6, Math.max(2, Math.floor(this.player.charm / 22) + 1));
+                const activeDepts = Object.keys(DEPT_MASTER).filter(d => (this.player.deptLevels[d] || 0) > 0);
+                const list = [];
+
+                for (let i = 0; i < count; i++) {
+                    const deptId = activeDepts[i % activeDepts.length] || 'SALES';
+                    const isCharisma = this.player.charm >= 95 && i === 0 && Math.random() < 0.35;
+                    const emp = this.createEmployee({
+                        deptId,
+                        age: type === 'NEW_GRAD' ? randInt(22, 23) : randInt(26, 43),
+                        lv: type === 'NEW_GRAD' ? 1 : randInt(1, 3),
+                        mode: isCharisma ? 'CHARISMA' : 'NORMAL'
+                    });
+                    list.push(emp);
+                }
+                this.recruitCandidates = list;
+            }
+
+            evaluateHireCouncil(candidate, targetDeptId) {
+                const voters = [
+                    { role: '代表取締役社長', name: this.player.presName, vote: true }
+                ];
+
+                const vp = this.player.employees.find(e => e.rank === 'VP' && e.overseasTurnsLeft <= 0);
+                const managing = this.player.employees.find(e => e.rank === 'MANAGING' && e.overseasTurnsLeft <= 0);
+                const senior = this.player.employees.find(e => e.rank === 'SENIOR' && e.overseasTurnsLeft <= 0);
+                const hrLead = [...this.getDeptEmployees('HR', 'PLAYER')].sort((a, b) => b.lv - a.lv)[0];
+
+                const execs = [];
+                if (vp) execs.push({ role: '副社長', emp: vp });
+                if (managing) execs.push({ role: '常務', emp: managing });
+                if (senior) execs.push({ role: '専務', emp: senior });
+
+                // 社長と人事部長しかいない（副社長・常務・専務がいずれも不在）時は社長の専決
+                if (execs.length === 0) {
+                    return {
+                        approved: true,
+                        summary: `社長専決（副社長・常務・専務不在のため${this.player.presName}社長の専決承認）`
+                    };
+                }
+
+                const mainStat = DEPT_MASTER[targetDeptId].mainStat;
+                const candScore = (candidate.stats[mainStat] || 50) + Object.values(candidate.stats).reduce((s, v) => s + v, 0) / 7;
+
+                execs.forEach(ex => {
+                    const threshold = 112 - Math.min(18, this.player.charm * 0.12);
+                    const vote = candScore >= threshold || Math.random() < 0.65;
+                    voters.push({ role: ex.role, name: ex.emp.name, vote });
+                });
+
+                // 全員揃っている（社長+副社長+常務+専務=4名）時、または役員参加数が偶数の時は人事部長を加えて奇数にする
+                if (voters.length % 2 === 0 && hrLead) {
+                    const hrVote = candScore >= 105 || Math.random() < 0.7;
+                    voters.push({ role: '人事部長代理', name: hrLead.name, vote: hrVote });
+                }
+
+                let yesCount = voters.filter(v => v.vote).length;
+                let noCount = voters.length - yesCount;
+
+                // 万一人事部長不在で同数になった場合は社長のキャスティングボートで可決
+                if (yesCount === noCount) {
+                    yesCount += 1;
+                }
+
+                const approved = yesCount > noCount;
+                const detail = voters.map(v => `${v.role}(${v.vote ? '賛成' : '反対'})`).join('・');
+                return {
+                    approved,
+                    summary: `役員合議（賛成${yesCount}票 / 反対${noCount}票：${detail}）`
+                };
+            }
+
+            tryHireCandidate(candId, targetDeptId) {
+                const idx = this.recruitCandidates.findIndex(c => c.id === candId);
+                if (idx === -1) return;
+                const candidate = this.recruitCandidates[idx];
+                if (this.rejectedCandidateIds.has(candId)) {
+                    return ui.log('⚠️ すでに雇用を見送った候補者は再雇用できません。', 'text-amber-400');
+                }
+
+                const council = this.evaluateHireCouncil(candidate, targetDeptId);
+                if (!council.approved) {
+                    this.recruitCandidates.splice(idx, 1);
+                    this.rejectedCandidateIds.add(candId);
+                    ui.log(`❌ 「${candidate.name}」の採用は${council.summary}により否決されました。`, 'text-rose-400 font-bold');
+                    ui.openRecruitModal();
+                    ui.updateAll();
+                    return;
+                }
+
+                // 定員チェック
+                const totalCap = this.getTotalCapacity('PLAYER');
+                const deptCap = this.getDeptCapacity(targetDeptId, 'PLAYER');
+                const deptCur = this.getAllDeptEmployeesIncludingTraining(targetDeptId, 'PLAYER').length;
+
+                if (this.player.employees.length >= totalCap || deptCur >= deptCap) {
+                    const reasonText = this.player.employees.length >= totalCap
+                        ? `社員の総定員（${totalCap}名）が満員のため、だれかを解雇する必要があります。`
+                        : `${DEPT_MASTER[targetDeptId].name}の定員（${deptCap}名）が満員のため、だれかを解雇する必要があります。`;
+                    this.pendingHire = {
+                        candidate,
+                        targetDeptId,
+                        councilSummary: council.summary,
+                        source: 'RECRUIT',
+                        reasonText
+                    };
+                    ui.closeModal('recruit-modal');
+                    ui.openDismissalModal();
+                    return;
+                }
+
+                // 採用確定
+                this.recruitCandidates.splice(idx, 1);
+                candidate.deptId = targetDeptId;
+                candidate.hiredTurn = this.turn;
+                this.player.employees.push(candidate);
+                this.gainEmployeeExp('HR', 20, 'PLAYER');
+
+                ui.log(`🎊 「${candidate.name}」の採用が可決（${council.summary}）！${DEPT_MASTER[targetDeptId].name}へ配属されました！`, 'text-emerald-300 font-black');
+                if (this.recruitCandidates.length > 0) {
+                    ui.openRecruitModal();
+                } else {
+                    ui.closeModal('recruit-modal');
+                }
+                ui.updateAll();
+            }
+
+            confirmDismissAndHire(dismissEmpId) {
+                if (!this.pendingHire) return;
+                const dIdx = this.player.employees.findIndex(e => e.id === dismissEmpId);
+                if (dIdx === -1) return;
+
+                const dismissed = this.player.employees[dIdx];
+                const { candidate, targetDeptId, councilSummary, source } = this.pendingHire;
+
+                // 解雇処理
+                this.player.employees.splice(dIdx, 1);
+
+                // 解雇された部署に所属する社員の愛社心が減少
+                let minLoyalty = 100;
+                this.player.employees.filter(e => e.deptId === dismissed.deptId).forEach(e => {
+                    const drop = randInt(16, 26);
+                    e.loyalty = Math.max(0, e.loyalty - drop);
+                    if (e.loyalty < minLoyalty) minLoyalty = e.loyalty;
+                });
+
+                // 著しい愛社心低下時はストライキ発生
+                if (minLoyalty <= 35 && (this.player.strikeTurns || 0) === 0) {
+                    this.player.strikeTurns = 2;
+                    ui.log(`🚨 人員整理への反発から社内でストライキが発生しました（2ターン売上半減）！`, 'text-rose-400 font-black');
+                }
+
+                // 新入社員または引き抜き社員の編入
+                if (source === 'RECRUIT') {
+                    this.recruitCandidates = this.recruitCandidates.filter(c => c.id !== candidate.id);
+                    candidate.deptId = targetDeptId;
+                }
+                candidate.hiredTurn = this.turn;
+                this.player.employees.push(candidate);
+                this.pendingHire = null;
+
+                ui.closeModal('dismissal-modal');
+                ui.log(`⚠️ 「${dismissed.name}（${DEPT_MASTER[dismissed.deptId].short}）」を解雇し、同部署社員の愛社心が低下しました。`, 'text-rose-400 font-bold');
+                ui.log(`🤝 代わって「${candidate.name}」が${DEPT_MASTER[candidate.deptId].name}へ入社しました！${councilSummary ? `（${councilSummary}）` : ''}`, 'text-emerald-300 font-black');
+                ui.updateAll();
+            }
+
+            cancelPendingHire() {
+                if (!this.pendingHire) {
+                    ui.closeModal('dismissal-modal');
+                    return;
+                }
+                const { candidate, source, originalSalary, originalDeptId } = this.pendingHire;
+                if (source === 'RECRUIT') {
+                    this.recruitCandidates = this.recruitCandidates.filter(c => c.id !== candidate.id);
+                    this.rejectedCandidateIds.add(candidate.id);
+                    ui.log(`🚫 「${candidate.name}」の雇用をキャンセルしました（この候補者の再雇用はできません）。`, 'text-slate-400');
+                } else if (source === 'POACH') {
+                    candidate.salary = originalSalary || candidate.salary;
+                    candidate.deptId = originalDeptId || candidate.deptId;
+                    candidate.rank = 'GENERAL';
+                    candidate.loyalty = 35;
+                    this.enemy.employees.push(candidate);
+                    ui.log(`🚫 定員満員のため「${candidate.name}」の引き抜き移籍を見送りました。`, 'text-slate-400');
+                }
+                this.pendingHire = null;
+                ui.closeModal('dismissal-modal');
+                ui.updateAll();
+            }
+
+            getPromotionStatus(emp) {
+                if (!emp) return { canPromote: false, reason: '対象外' };
+                if (emp.overseasTurnsLeft > 0) return { canPromote: false, reason: '海外研修中' };
+
+                const nextRank = this.getNextRankDef(emp.rank);
+                if (!nextRank) return { canPromote: false, reason: '最高役職' };
+
+                // 平社員からの昇進は入社1年（12ターン）以上在籍が必須
+                const tenure = this.turn - (emp.hiredTurn || 0);
+                if (emp.rank === 'GENERAL' && tenure < nextRank.reqTenure) {
+                    return { canPromote: false, reason: `在籍1年要(残${nextRank.reqTenure - tenure}T)` };
+                }
+
+                // 昇進後1年間（12ターン）は次の昇進不可
+                if (emp.lastPromotedTurn !== null && (this.turn - emp.lastPromotedTurn) < 12) {
+                    const rem = 12 - (this.turn - emp.lastPromotedTurn);
+                    return { canPromote: false, reason: `昇進待機(残${rem}T)` };
+                }
+
+                // 必要社員Lvチェック
+                if (emp.lv < nextRank.reqLv) {
+                    return { canPromote: false, reason: `要Lv.${nextRank.reqLv}` };
+                }
+
+                // 役員定員枠チェック（専務6・常務4・副社長2）
+                if (nextRank.maxCount !== null) {
+                    const curCount = this.getRankCount(nextRank.id, 'PLAYER');
+                    if (curCount >= nextRank.maxCount) {
+                        return { canPromote: false, reason: `${nextRank.label}満員(${curCount}/${nextRank.maxCount})` };
+                    }
+                }
+
+                return { canPromote: true, nextRank, reason: '昇進可能' };
+            }
+
+            promoteEmployee(empId) {
+                const emp = this.player.employees.find(e => e.id === empId);
+                if (!emp) return;
+                const status = this.getPromotionStatus(emp);
+                if (!status.canPromote) {
+                    return ui.log(`⚠️ 昇進条件を満たしていません（${status.reason}）。`, 'text-amber-400');
+                }
+
+                const prevDef = this.getRankDef(emp.rank);
+                const nextDef = status.nextRank;
+                emp.rank = nextDef.id;
+                emp.lastPromotedTurn = this.turn;
+                emp.salary = Math.max(emp.salary + 8, Math.round(emp.salary * (nextDef.salaryMult / prevDef.salaryMult)));
+                emp.loyalty = Math.min(100, emp.loyalty + 14);
+
+                ui.log(`🎖️🎊 「${emp.name}（${DEPT_MASTER[emp.deptId].short}）」が【${nextDef.label}】へ昇進しました！（能力上限 ${nextDef.statCap} / 月給 ${emp.salary}万円 / 愛社心UP）`, 'text-amber-300 font-black');
                 ui.updateAll();
             }
 
