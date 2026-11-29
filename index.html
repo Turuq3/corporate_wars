@@ -67,7 +67,7 @@
             <div class="text-center mb-5">
                 <div class="flex items-center justify-center gap-2 mb-2">
                     <span class="inline-block bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-black px-3 py-1 rounded-full">CORPORATE WARS - 企業陣取り経営SLG</span>
-                    <span class="inline-block bg-slate-800 text-sky-300 border border-sky-500/40 text-xs font-black px-2.5 py-1 rounded-full">Ver. 1.29.0</span>
+                    <span class="inline-block bg-slate-800 text-sky-300 border border-sky-500/40 text-xs font-black px-2.5 py-1 rounded-full">Ver. 1.30.0</span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">🏢 代表取締役社長 就任設定</h1>
                 <p class="text-xs sm:text-sm text-slate-300 mt-1">社長名と初期経営タイプ（5候補から1つ）を選択して会社を設立してください。</p>
@@ -122,7 +122,7 @@
                         🚩 <span id="hdr-stage">STAGE 1 / 15</span>
                     </div>
                 </div>
-                <span class="text-[10px] font-black text-sky-300 bg-slate-800/90 border border-sky-500/40 px-2.5 py-0.5 rounded-md">Ver. 1.29.0</span>
+                <span class="text-[10px] font-black text-sky-300 bg-slate-800/90 border border-sky-500/40 px-2.5 py-0.5 rounded-md">Ver. 1.30.0</span>
             </div>
 
             <!-- 2行目：財務・企業成長・組織・APステータス -->
@@ -376,21 +376,21 @@
         <div class="bg-slate-900 border-2 border-teal-500/70 rounded-2xl max-w-5xl w-full p-5 shadow-2xl my-auto">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
                 <div>
-                    <h2 id="hr-loyalty-modal-title" class="text-lg font-black text-white">💖 人事部：愛社心・ヘッドハント工作室</h2>
-                    <p id="hr-loyalty-modal-desc" class="text-xs text-slate-400">社員の愛社心ケア、他社社員の愛社心低下工作、愛社心1〜40の他社社員の引き抜きを行います。</p>
+                    <h2 id="hr-loyalty-modal-title" class="text-lg font-black text-white">🏢 総務・人事：愛社心管理・他社工作・引き抜き室</h2>
+                    <p id="hr-loyalty-modal-desc" class="text-xs text-slate-400">総務部管轄の「愛社心向上」「他社愛社心低下工作」、および人事部管轄の「他社社員引き抜き」を実行します。</p>
                 </div>
                 <button onclick="ui.closeModal('hr-loyalty-modal')" class="text-slate-400 hover:text-white text-lg font-black px-2">✕</button>
             </div>
 
             <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 mb-3">
                 <button id="hr-subtab-boost" onclick="ui.switchHrSubTab('BOOST')" class="py-1.5 px-2 rounded-lg text-xs font-black bg-teal-600 text-white">
-                    💖 自社愛社心向上（昇給・昇進）
+                    💖 [総務] 自社愛社心向上
                 </button>
                 <button id="hr-subtab-sabotage" onclick="ui.switchHrSubTab('SABOTAGE')" class="py-1.5 px-2 rounded-lg text-xs font-black text-slate-400 hover:text-white">
-                    📉 他社愛社心低下工作
+                    📉 [総務] 他社愛社心低下
                 </button>
                 <button id="hr-subtab-poach" onclick="ui.switchHrSubTab('POACH')" class="py-1.5 px-2 rounded-lg text-xs font-black text-slate-400 hover:text-white">
-                    🧲 他社社員引き抜き（愛社心1〜40）
+                    🧲 [人事] 他社社員引き抜き
                 </button>
             </div>
 
@@ -429,12 +429,12 @@
         </div>
     </div>
 
-    <!-- 人事部：職員海外研修モーダル -->
+    <!-- 研究開発部：職員海外研修モーダル -->
     <div id="overseas-modal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
         <div class="bg-slate-900 border-2 border-indigo-500/60 rounded-2xl max-w-3xl w-full p-5 shadow-2xl my-auto">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
                 <div>
-                    <h2 class="text-lg font-black text-white">✈️ 職員海外研修（人事部特別育成プログラム）</h2>
+                    <h2 class="text-lg font-black text-white">✈️ 職員海外研修（研究開発部 特別育成プログラム）</h2>
                     <p class="text-xs text-slate-400">派遣費用 400万円 / AP 1。1〜2年間（12〜24T）業務離脱しますが、帰国時に2〜3パラメーターが飛躍的に成長します。</p>
                 </div>
                 <button onclick="ui.closeModal('overseas-modal')" class="text-slate-400 hover:text-white text-lg font-black px-2">✕</button>
@@ -567,15 +567,15 @@
             },
             ACCOUNT: {
                 id: 'ACCOUNT', name: '経理部', short: '経理部', icon: '📊', unlockLv: 1, cost: 0,
-                mainStat: 'calculation', desc: '物件収益の増加・給与コスト最適化・特別決算資産運用を担当'
+                mainStat: 'calculation', desc: '物件収益の増加・物件増資効果の増幅（計算力連動）・特別決算資産運用を担当'
             },
             GENERAL: {
                 id: 'GENERAL', name: '総務部', short: '総務部', icon: '🏢', unlockLv: 1, cost: 0,
-                mainStat: 'leadership', desc: '新部門の稼働開設・部門増築（定員拡大）・社内統率を担当'
+                mainStat: 'leadership', desc: '新部門開設・定員拡大・自社愛社心向上（昇給/昇進）・他社愛社心低下工作を担当'
             },
             HR: {
                 id: 'HR', name: '人事部', short: '人事部', icon: '🤝', unlockLv: 1, cost: 0,
-                mainStat: 'charm', desc: '新卒/中途採用・ヘッドハンティング・学生青田買い・職員海外研修を担当'
+                mainStat: 'charm', desc: '新卒/中途採用・他社社員引き抜き・ヘッドハンティング・学生青田買いを担当'
             },
             PR: {
                 id: 'PR', name: '広報部', short: '広報部', icon: '📢', unlockLv: 5, cost: 600,
@@ -587,7 +587,7 @@
             },
             RND: {
                 id: 'RND', name: '研究開発部', short: '研究部', icon: '🔬', unlockLv: 15, cost: 1200,
-                mainStat: 'inspiration', desc: '新商品開発による継続収益創出・全社スキルアップ研修を担当'
+                mainStat: 'inspiration', desc: '新商品開発・全社スキルアップ研修・職員海外研修プログラムを担当'
             }
         };
 
@@ -1205,205 +1205,15 @@
             }
 
             // ==========================================
-            // 営業部アクション：買収・商談バトル・敵施設攻撃
+            // 物件増資システム（経理部の計算力に連動・物件規模別の増資上限）
             // ==========================================
-            actionAcquireOrAttackHex(hexKey) {
-                if (this.gameOver) return;
-                if (this.player.ap <= 0) return ui.log('⚠️ 行動力（AP）が不足しています。', 'text-amber-400');
-
-                const hex = this.hexMap.get(hexKey);
-                if (!hex || hex.owner === 'PLAYER') return;
-                if (!this.isAdjacentToOwner(hex, 'PLAYER')) {
-                    return ui.log('⚠️ 自社の稼働拠点・所有物件に隣接するヘックスのみ行動可能です。', 'text-amber-400');
-                }
-
-                const salesEmps = this.getDeptEmployees('SALES', 'PLAYER');
-                if (salesEmps.length === 0) {
-                    return ui.log('⚠️ 営業部に稼働可能な社員がいません！', 'text-rose-400');
-                }
-
-                // 中立物件の買収
-                if (hex.owner === 'NEUTRAL') {
-                    const cost = Math.round(hex.hp * 2.2);
-                    if (this.player.funds < cost) {
-                        return ui.log(`⚠️ 買収資金（${cost}万円）が不足しています。`, 'text-rose-400');
-                    }
-
-                    const negoPower = salesEmps.reduce((s, e) => s + this.getEffectiveStat(e, 'negotiation'), 0) + Math.round(this.player.presStats.negotiation * 0.4);
-                    const dmg = Math.max(25, Math.round(negoPower * 0.65 + randInt(10, 30)));
-
-                    this.player.ap -= 1;
-                    this.player.funds -= cost;
-                    hex.hp = Math.max(0, hex.hp - dmg);
-
-                    this.gainEmployeeExp('SALES', 22, 'PLAYER');
-                    this.gainCorpExp(25, 'PLAYER');
-
-                    if (hex.hp === 0) {
-                        hex.owner = 'PLAYER';
-                        hex.hp = hex.maxHp;
-                        hex.acquiredTurn = this.turn;
-                        ui.log(`🎊 「${hex.propType.name}」の買収に成功しました！（経費 ${cost}万円 / 月収 +${hex.income}万円）`, 'text-emerald-300 font-black');
-                        this.checkVictoryDefeat();
-                    } else {
-                        ui.log(`💼 「${hex.propType.name}」の買収交渉を実行！耐久を ${dmg} 削りました（残り ${hex.hp}/${hex.maxHp}）`, 'text-sky-300');
-                    }
-                    ui.updateAll();
-                    return;
-                }
-
-                // ライバル社の未稼働予定地
-                if (hex.owner === 'ENEMY' && hex.type === 'DEPT' && hex.deptActive === false) {
-                    const cost = 350;
-                    if (this.player.funds < cost) return ui.log(`⚠️ 工作資金（${cost}万円）が不足しています。`, 'text-rose-400');
-                    this.player.ap -= 1;
-                    this.player.funds -= cost;
-                    hex.owner = 'PLAYER';
-                    hex.type = 'PROPERTY';
-                    const p = pickWeightedProperty();
-                    hex.propType = p;
-                    hex.deptId = null;
-                    hex.deptActive = true;
-                    hex.hp = p.baseHp;
-                    hex.maxHp = p.baseHp;
-                    hex.income = p.baseIncome;
-                    hex.acquiredTurn = this.turn;
-                    ui.log(`🚩 ライバル社の未稼働予定地を接収し、「${p.name}」として開発しました！`, 'text-emerald-300 font-bold');
-                    this.checkVictoryDefeat();
-                    ui.updateAll();
-                    return;
-                }
-
-                // ライバル社の稼働部門ヘックスへの直接攻撃
-                if (hex.owner === 'ENEMY' && hex.type === 'DEPT') {
-                    const cost = 450;
-                    if (this.player.funds < cost) return ui.log(`⚠️ 攻撃工作経費（${cost}万円）が不足しています。`, 'text-rose-400');
-                    const negoPower = salesEmps.reduce((s, e) => s + this.getEffectiveStat(e, 'negotiation'), 0);
-                    const dmg = Math.max(30, Math.round(negoPower * 0.55 + randInt(15, 35)));
-
-                    this.player.ap -= 1;
-                    this.player.funds -= cost;
-                    hex.hp = Math.max(0, hex.hp - dmg);
-                    this.gainEmployeeExp('SALES', 30, 'PLAYER');
-                    this.gainCorpExp(40, 'PLAYER');
-
-                    if (hex.hp === 0) {
-                        const destroyedName = DEPT_MASTER[hex.deptId].name;
-                        this.enemy.deptLevels[hex.deptId] = 0;
-                        hex.owner = 'PLAYER';
-                        hex.type = 'PROPERTY';
-                        const p = PROPERTY_TYPES[PROPERTY_TYPES.length - 2];
-                        hex.propType = p;
-                        hex.deptId = null;
-                        hex.hp = p.baseHp;
-                        hex.maxHp = p.baseHp;
-                        hex.income = p.baseIncome;
-                        hex.acquiredTurn = this.turn;
-                        ui.log(`🔥 ライバル社の「${destroyedName}」を耐久値0にし完全制圧しました！`, 'text-amber-300 font-black');
-                        this.checkVictoryDefeat();
-                    } else {
-                        ui.log(`💥 敵本社施設「${DEPT_MASTER[hex.deptId].name}」へ ${dmg} のダメージ！（残り耐久 ${hex.hp}/${hex.maxHp}）`, 'text-orange-300 font-bold');
-                    }
-                    ui.updateAll();
-                    return;
-                }
-
-                // ライバル社所有物件への商談バトル
-                if (hex.owner === 'ENEMY' && hex.type === 'PROPERTY') {
-                    const cost = 350;
-                    if (this.player.funds < cost) return ui.log(`⚠️ 商談経費（${cost}万円）が不足しています。`, 'text-rose-400');
-                    this.player.ap -= 1;
-                    this.player.funds -= cost;
-                    this.startNegotiationBattle('PLAYER', hex);
-                    ui.updateAll();
-                }
+            getAccountingInvestMultiplier() {
+                const accEmps = this.getDeptEmployees('ACCOUNT', 'PLAYER');
+                const calcPower = accEmps.reduce((s, e) => s + this.getEffectiveStat(e, 'calculation'), 0)
+                    + Math.round((this.player.presStats.calculation || 80) * 0.35);
+                return Number((1 + calcPower / 240).toFixed(2));
             }
 
-            // RPG商談バトル開始
-            startNegotiationBattle(attackerSide, targetHex) {
-                const pSales = this.getDeptEmployees('SALES', 'PLAYER').sort((a, b) => this.getEffectiveStat(b, 'negotiation') - this.getEffectiveStat(a, 'negotiation'));
-                const eSales = this.getDeptEmployees('SALES', 'ENEMY').sort((a, b) => this.getEffectiveStat(b, 'negotiation') - this.getEffectiveStat(a, 'negotiation'));
-
-                const pAce = pSales[0] || this.player.employees[0];
-                const eAce = eSales[0] || this.enemy.employees[0];
-
-                const pMaxHp = 100 + pAce.lv * 15;
-                const eMaxHp = 100 + eAce.lv * 15;
-
-                this.activeBattle = {
-                    attackerSide,
-                    targetHex,
-                    pAce,
-                    eAce,
-                    pHp: pMaxHp,
-                    pMaxHp,
-                    eHp: eMaxHp,
-                    eMaxHp,
-                    round: 1
-                };
-
-                ui.openBattleModal(this.activeBattle);
-                this.startAutoBattleLoop();
-            }
-
-            startAutoBattleLoop() {
-                const step = () => {
-                    const b = this.activeBattle;
-                    if (!b) return;
-
-                    const duelStats = ['negotiation', 'charm', 'presentation'];
-                    const chosenStat = duelStats[randInt(0, duelStats.length - 1)];
-                    const statName = STAT_LABELS[chosenStat];
-
-                    const pVal = this.getEffectiveStat(b.pAce, chosenStat) + randInt(5, 25);
-                    const eVal = this.getEffectiveStat(b.eAce, chosenStat) + randInt(5, 25);
-
-                    const dmgToEnemy = Math.max(12, Math.round(pVal * 0.42));
-                    const dmgToPlayer = Math.max(12, Math.round(eVal * 0.42));
-
-                    b.eHp = Math.max(0, b.eHp - dmgToEnemy);
-                    if (b.eHp > 0) {
-                        b.pHp = Math.max(0, b.pHp - dmgToPlayer);
-                    }
-
-                    ui.updateBattleModal(b, `【R${b.round}：${statName}勝負】${b.pAce.name}が ${dmgToEnemy} ダメージ！` + (b.eHp > 0 ? ` ／ ${b.eAce.name}の反撃で ${dmgToPlayer} ダメージ！` : ''));
-                    b.round += 1;
-
-                    if (b.eHp <= 0 || b.pHp <= 0) {
-                        const playerWon = b.eHp <= 0;
-                        if (playerWon) {
-                            b.targetHex.owner = 'PLAYER';
-                            b.targetHex.hp = b.targetHex.maxHp;
-                            b.targetHex.acquiredTurn = this.turn;
-                            this.gainEmployeeExp('SALES', 35, 'PLAYER');
-                            this.gainCorpExp(45, 'PLAYER');
-                            ui.finishBattleModal(true, `🏆 商談勝利！「${b.targetHex.propType.name}」を自社物件として奪取しました！`);
-                            ui.log(`🏆 商談バトル勝利！「${b.targetHex.propType.name}」の権利を獲得しました！`, 'text-emerald-300 font-black');
-                        } else {
-                            if (b.attackerSide === 'ENEMY') {
-                                b.targetHex.owner = 'ENEMY';
-                                b.targetHex.hp = b.targetHex.maxHp;
-                                b.targetHex.acquiredTurn = this.turn;
-                                ui.finishBattleModal(false, `💔 商談敗北…「${b.targetHex.propType.name}」をライバル社に奪われました。`);
-                                ui.log(`💔 ライバル社の攻勢により「${b.targetHex.propType.name}」を奪われました…`, 'text-rose-400 font-bold');
-                            } else {
-                                ui.finishBattleModal(false, `💦 交渉決裂…「${b.targetHex.propType.name}」の買収は不調に終わりました。`);
-                                ui.log(`💦 「${b.targetHex.propType.name}」への商談バトルは交渉決裂となりました。`, 'text-amber-300');
-                            }
-                        }
-                        this.checkVictoryDefeat();
-                        ui.updateAll();
-                        return;
-                    }
-
-                    setTimeout(step, 700);
-                };
-                setTimeout(step, 600);
-            }
-
-            // ==========================================
-            // 物件増資システム
-            // ==========================================
             actionInvestProperty(hexKey) {
                 const hex = this.hexMap.get(hexKey);
                 if (!hex || hex.owner !== 'PLAYER' || hex.type !== 'PROPERTY') return;
@@ -1417,7 +1227,7 @@
                 const maxInvest = hex.propType.maxInvest;
                 const remainingLimit = maxInvest - (hex.investedAmount || 0);
                 if (remainingLimit <= 0) {
-                    return ui.log(`⚠️ 「${hex.propType.name}」はすでに増資限度額（${maxInvest}万円）に達しています。`, 'text-amber-400');
+                    return ui.log(`⚠️ 「${hex.propType.name}」はすでに規模に応じた増資上限額（${maxInvest.toLocaleString()}万円）に達しています。`, 'text-amber-400');
                 }
 
                 const stepAmount = Math.min(remainingLimit, Math.max(150, Math.round(maxInvest * 0.25)));
@@ -1425,19 +1235,21 @@
                     return ui.log(`⚠️ 増資資金（${stepAmount}万円）が不足しています。`, 'text-rose-400');
                 }
 
+                const accMult = this.getAccountingInvestMultiplier();
                 this.player.ap -= 1;
                 this.player.funds -= stepAmount;
                 hex.investedAmount = (hex.investedAmount || 0) + stepAmount;
 
-                const hpGain = Math.round(stepAmount * 0.14);
-                const incomeGain = Math.max(12, Math.round(stepAmount * 0.08));
+                const hpGain = Math.round(stepAmount * 0.14 * accMult);
+                const incomeGain = Math.max(12, Math.round(stepAmount * 0.08 * accMult));
 
                 hex.maxHp += hpGain;
                 hex.hp = Math.min(hex.maxHp, hex.hp + hpGain + Math.round(hex.maxHp * 0.35));
                 hex.income += incomeGain;
 
+                this.gainEmployeeExp('ACCOUNT', 22, 'PLAYER');
                 this.gainCorpExp(30, 'PLAYER');
-                ui.log(`💰 「${hex.propType.name}」へ ${stepAmount}万円を増資！月収 +${incomeGain}万円・最大耐久 +${hpGain}・現在耐久も回復しました！`, 'text-emerald-300 font-bold');
+                ui.log(`💰 経理部主導（計算力効果 ×${accMult.toFixed(2)}）で「${hex.propType.name}」へ ${stepAmount}万円を増資！月収 +${incomeGain}万円・最大耐久 +${hpGain}・累計増資 ${hex.investedAmount}/${maxInvest}万円`, 'text-emerald-300 font-bold');
                 ui.updateAll();
             }
 
@@ -1767,6 +1579,7 @@
 
             actionSendOverseasTraining(empId) {
                 if (this.player.ap <= 0) return ui.log('⚠️ 行動力（AP）が不足しています。', 'text-amber-400');
+                if ((this.player.deptLevels.RND || 0) <= 0) return ui.log('⚠️ 研究開発部が未稼働です（企業Lv.15で稼働可能）。', 'text-rose-400');
                 if (this.player.funds < 400) return ui.log('⚠️ 海外研修派遣費（400万円）が不足しています。', 'text-rose-400');
 
                 const emp = this.player.employees.find(e => e.id === empId);
@@ -1776,321 +1589,15 @@
                 this.player.ap -= 1;
                 this.player.funds -= 400;
                 emp.overseasTurnsLeft = duration;
+                this.gainEmployeeExp('RND', 20, 'PLAYER');
 
                 ui.closeModal('overseas-modal');
-                ui.log(`✈️ ${emp.name}（${DEPT_MASTER[emp.deptId].short}）を ${duration}ヶ月（${(duration / 12).toFixed(1)}年）の海外研修へ派遣しました！`, 'text-indigo-300 font-bold');
+                ui.log(`✈️ 研究開発部の育成プログラムにより、${emp.name}（${DEPT_MASTER[emp.deptId].short}）を ${duration}ヶ月（${(duration / 12).toFixed(1)}年）の海外研修へ派遣しました！`, 'text-indigo-300 font-bold');
                 ui.updateAll();
             }
 
             // ==========================================
-            // 役職昇進システム（平社員→係長→課長→部長→専務→常務→副社長）
-            // ==========================================
-            getPromotionStatus(emp) {
-                if (!emp) return { canPromote: false, reason: '対象外' };
-                if (emp.overseasTurnsLeft > 0) return { canPromote: false, reason: '海外研修中' };
-
-                const nextRank = this.getNextRankDef(emp.rank);
-                if (!nextRank) return { canPromote: false, reason: '最高役職到達' };
-
-                const tenure = this.turn - (emp.hiredTurn || 1);
-                if (tenure < nextRank.reqTenure) {
-                    return { canPromote: false, reason: `在籍${nextRank.reqTenure}T必要(あと${nextRank.reqTenure - tenure}T)` };
-                }
-
-                if (emp.lv < nextRank.reqLv) {
-                    return { canPromote: false, reason: `社員Lv.${nextRank.reqLv}必要` };
-                }
-
-                if (emp.lastPromotedTurn !== null && (this.turn - emp.lastPromotedTurn) < 12) {
-                    const rem = 12 - (this.turn - emp.lastPromotedTurn);
-                    return { canPromote: false, reason: `昇進後1年待機(あと${rem}T)` };
-                }
-
-                if (nextRank.maxCount !== null) {
-                    const curCount = this.getRankCount(nextRank.id, 'PLAYER');
-                    if (curCount >= nextRank.maxCount) {
-                        return { canPromote: false, reason: `${nextRank.label}定員満員(${curCount}/${nextRank.maxCount}名)` };
-                    }
-                }
-
-                return { canPromote: true, nextRank, reason: `${nextRank.label}へ昇進可能` };
-            }
-
-            promoteEmployee(empId) {
-                const emp = this.player.employees.find(e => e.id === empId);
-                if (!emp) return;
-                const status = this.getPromotionStatus(emp);
-                if (!status.canPromote) {
-                    return ui.log(`⚠️ ${emp.name}は現在昇進できません（${status.reason}）。`, 'text-amber-400');
-                }
-
-                const prevDef = this.getRankDef(emp.rank);
-                const nextDef = status.nextRank;
-                emp.rank = nextDef.id;
-                emp.lastPromotedTurn = this.turn;
-                emp.salary = Math.round(emp.salary * (nextDef.salaryMult / prevDef.salaryMult));
-                emp.loyalty = Math.min(100, emp.loyalty + 8);
-
-                ui.log(`🎖️ ${emp.name}が「${nextDef.label}」へ昇進しました！（能力上限 ${nextDef.statCap}・月給 ${emp.salary}万円）`, 'text-amber-300 font-black');
-                ui.updateAll();
-            }
-
-            // ==========================================
-            // 採用候補生成・役員合議採決・人員整理
-            // ==========================================
-            isRegularRecruitMonth() {
-                return [4, 7, 10, 1].includes(this.month);
-            }
-
-            getRecruitCountByCharm() {
-                const c = this.player.charm;
-                if (c >= 120) return 6;
-                if (c >= 90) return 5;
-                if (c >= 65) return 4;
-                if (c >= 40) return 3;
-                return 2;
-            }
-
-            refreshRecruitCandidates(type = 'NEW_GRAD', force = false) {
-                if (!force && this.recruitCandidates.length > 0) return;
-                this.recruitType = type;
-                const count = this.getRecruitCountByCharm();
-                const activeDepts = Object.keys(DEPT_MASTER).filter(d => (this.player.deptLevels[d] || 0) > 0);
-                const list = [];
-
-                for (let i = 0; i < count; i++) {
-                    const deptId = activeDepts[i % activeDepts.length];
-                    const age = type === 'NEW_GRAD' ? randInt(22, 24) : randInt(26, 44);
-                    const lv = type === 'NEW_GRAD' ? 1 : randInt(1, 3);
-                    const isCharisma = Math.random() < (0.04 + this.player.charm * 0.0005);
-                    list.push(this.createEmployee({
-                        deptId,
-                        age,
-                        lv,
-                        boostStat: DEPT_MASTER[deptId].mainStat,
-                        mode: isCharisma ? 'CHARISMA' : 'NORMAL'
-                    }));
-                }
-                this.recruitCandidates = list;
-            }
-
-            hasAvailableRecruitCandidates() {
-                if (this.recruitType === 'HEADHUNT' || this.recruitType === 'AOTAGARI') {
-                    return this.recruitCandidates.length > 0;
-                }
-                return this.isRegularRecruitMonth() && this.recruitCandidates.length > 0;
-            }
-
-            evaluateCouncilVote(candidate, targetDeptId) {
-                const activeEmps = this.player.employees.filter(e => !e.overseasTurnsLeft || e.overseasTurnsLeft <= 0);
-                const mainStat = DEPT_MASTER[targetDeptId].mainStat;
-
-                // 副社長・常務・専務の各代表（上位役職から各1名選出）
-                const vpRep = activeEmps.filter(e => e.rank === 'VP').sort((a, b) => b.lv - a.lv)[0];
-                const managingRep = activeEmps.filter(e => e.rank === 'MANAGING').sort((a, b) => b.lv - a.lv)[0];
-                const seniorRep = activeEmps.filter(e => e.rank === 'SENIOR').sort((a, b) => b.lv - a.lv)[0];
-                const execReps = [vpRep, managingRep, seniorRep].filter(Boolean);
-
-                // 人事部長（人事部の筆頭社員）
-                const hrHead = this.getDeptEmployees('HR', 'PLAYER')
-                    .sort((a, b) => (b.lv * 100 + this.getEffectiveStat(b, 'charm')) - (a.lv * 100 + this.getEffectiveStat(a, 'charm')))[0];
-
-                // 1. 副社長・常務・専務がいずれも存在しない（社長と人事部長しかいない）場合は社長の専決
-                if (execReps.length === 0) {
-                    return {
-                        approved: true,
-                        isSoleDecision: true,
-                        yesCount: 1,
-                        total: 1,
-                        modeLabel: '👑 社長専決（役員不在のため社長権限で即決）',
-                        voters: [
-                            { role: '代表取締役社長', name: this.player.presName, vote: true, comment: '社長専決により採用決定' }
-                        ]
-                    };
-                }
-
-                // 社長＋在籍役員代表（VP / 常務 / 専務）のリスト構築
-                const voters = [
-                    { role: '代表取締役社長', name: this.player.presName, vote: true, comment: '採用賛成（最終起案）' }
-                ];
-
-                execReps.forEach(exec => {
-                    const val = candidate.stats[mainStat] || 50;
-                    const pass = val >= 55 || Math.random() < 0.65;
-                    voters.push({
-                        role: this.getRankLabel(exec.rank),
-                        name: exec.name,
-                        vote: pass,
-                        comment: pass ? `${DEPT_MASTER[targetDeptId].short}の戦力として期待` : '即戦力としてはやや力不足'
-                    });
-                });
-
-                // 2. 社長・副社長・常務・専務の4名が揃っている時、またはメンバーが偶数の時は人事部長を加えて奇数（5名または3名）にする
-                const needsHrHead = (execReps.length === 3) || (voters.length % 2 === 0);
-                let modeLabel = '';
-
-                if (needsHrHead && hrHead) {
-                    const score = candidate.growth * 12 + candidate.stats.charm * 0.5 + randInt(0, 25);
-                    voters.push({
-                        role: '人事部長',
-                        name: hrHead.name,
-                        vote: score >= 62,
-                        comment: score >= 62 ? '将来性・協調性ともに良好' : '社風との適合に懸念あり'
-                    });
-                    modeLabel = execReps.length === 3
-                        ? '🏛️ 5名フル役員合議（社長・副社長・常務・専務・人事部長による多数決）'
-                        : `⚖️ ${voters.length}名合議（偶数調整のため人事部長が参加し奇数多数決）`;
-                } else {
-                    modeLabel = `⚖️ ${voters.length}名合議（奇数メンバーのため役員のみで多数決）`;
-                }
-
-                const yesCount = voters.filter(v => v.vote).length;
-                // 万一人事部長不在で偶数になった場合は社長賛成のキャスティングボートで過半数判定
-                const approved = voters.length % 2 === 1
-                    ? yesCount > voters.length / 2
-                    : yesCount >= voters.length / 2;
-
-                return { approved, isSoleDecision: false, yesCount, total: voters.length, modeLabel, voters };
-            }
-
-            tryHireCandidate(candidateId, targetDeptId) {
-                const idx = this.recruitCandidates.findIndex(c => c.id === candidateId);
-                if (idx === -1) return;
-                const cand = this.recruitCandidates[idx];
-                cand.deptId = targetDeptId;
-
-                // 役員合議・社長専決採決
-                const council = this.evaluateCouncilVote(cand, targetDeptId);
-                const voteLines = council.voters.map(v => `${v.role}(${v.name}): ${v.vote ? '⭕賛成' : '❌反対'} - ${v.comment}`).join('\n');
-                const summary = `【採決方式】${council.modeLabel}\n${voteLines}`;
-
-                if (!council.approved) {
-                    this.recruitCandidates.splice(idx, 1);
-                    this.rejectedCandidateIds.add(cand.id);
-                    ui.showEventModal('❌', `採用見送り（賛成${council.yesCount}/${council.total}）`, `採決の結果、「${cand.name}」の採用は見送りとなりました。\n\n${summary}`);
-                    ui.log(`❌ ${council.modeLabel}により「${cand.name}」の採用は見送りとなりました（賛成${council.yesCount}/${council.total}）。`, 'text-rose-400');
-                    ui.openRecruitModal();
-                    return;
-                }
-
-                // 全社総定員または配属部署定員チェック
-                const totalCap = this.getTotalCapacity('PLAYER');
-                const deptCap = this.getDeptCapacity(targetDeptId, 'PLAYER');
-                const deptCur = this.getAllDeptEmployeesIncludingTraining(targetDeptId, 'PLAYER').length;
-                if (this.player.employees.length >= totalCap || deptCur >= deptCap) {
-                    const reasonText = this.player.employees.length >= totalCap
-                        ? `全社総定員（${totalCap}名）に達しています。`
-                        : `${DEPT_MASTER[targetDeptId].name}の定員（${deptCap}名）に達しています。`;
-                    this.pendingHire = { candidate: cand, targetDeptId, councilSummary: summary, source: 'RECRUIT', reasonText };
-                    ui.closeModal('recruit-modal');
-                    ui.openDismissalModal();
-                    return;
-                }
-
-                this.finalizeHire(cand, targetDeptId, summary);
-            }
-
-            finalizeHire(cand, targetDeptId, councilSummary = '') {
-                cand.deptId = targetDeptId;
-                cand.hiredTurn = this.turn;
-                this.player.employees.push(cand);
-                this.recruitCandidates = this.recruitCandidates.filter(c => c.id !== cand.id);
-
-                ui.log(`🎊 「${cand.name}」を${DEPT_MASTER[targetDeptId].name}へ正式採用しました！`, 'text-emerald-300 font-black');
-                if (councilSummary) {
-                    ui.showEventModal('🎊', '採用承認・入社決定！', `役員合議にて「${cand.name}」の${DEPT_MASTER[targetDeptId].name}配属が承認されました！\n\n${councilSummary}`);
-                }
-                if (this.recruitCandidates.length === 0) {
-                    ui.closeModal('recruit-modal');
-                } else {
-                    ui.openRecruitModal();
-                }
-                ui.updateAll();
-            }
-
-            confirmDismissAndHire(dismissEmpId) {
-                if (!this.pendingHire) return;
-                const dIdx = this.player.employees.findIndex(e => e.id === dismissEmpId);
-                if (dIdx === -1) return;
-
-                const dismissed = this.player.employees[dIdx];
-                const dismissedDept = dismissed.deptId;
-                this.player.employees.splice(dIdx, 1);
-
-                // 解雇された部署に所属する社員の愛社心が減少
-                const resignedNames = [];
-                this.player.employees.forEach(e => {
-                    if (e.deptId === dismissedDept) {
-                        e.loyalty = Math.max(0, e.loyalty - randInt(15, 22));
-                        if (e.loyalty === 0) {
-                            resignedNames.push(e.name);
-                        }
-                    }
-                });
-
-                ui.log(`⚠️ 人員整理により「${dismissed.name}（${DEPT_MASTER[dismissedDept].short}）」を解雇しました。同部署社員の愛社心が大きく低下しました！`, 'text-rose-400 font-bold');
-
-                // 愛社心0になった社員は一身上の都合により自動退職
-                if (resignedNames.length > 0) {
-                    this.player.employees = this.player.employees.filter(e => e.loyalty > 0);
-                    resignedNames.forEach(name => {
-                        ui.log(`🚪 「${name}」は愛社心が0になり、一身上の都合により自主退職しました。`, 'text-rose-400 font-black');
-                    });
-                }
-
-                const avgLoyalty = this.player.employees.length > 0
-                    ? this.player.employees.reduce((s, e) => s + e.loyalty, 0) / this.player.employees.length
-                    : 80;
-                if (avgLoyalty < 60 || Math.random() < 0.25) {
-                    this.player.strikeTurns = Math.max(this.player.strikeTurns || 0, 2);
-                    ui.log(`🚨 人員整理への反発により社内でストライキが発生しました！（2ターンの間、月次売上が半減します）`, 'text-rose-400 font-black');
-                }
-
-                const { candidate, targetDeptId, councilSummary, source } = this.pendingHire;
-                this.pendingHire = null;
-                ui.closeModal('dismissal-modal');
-
-                // 解雇した社員と別部署へ配属しようとしていてその部署が満員の場合は、解雇して空いた部署へ自動調整
-                let finalDeptId = targetDeptId;
-                const targetCap = this.getDeptCapacity(finalDeptId, 'PLAYER');
-                const targetCur = this.getAllDeptEmployeesIncludingTraining(finalDeptId, 'PLAYER').length;
-                if (targetCur >= targetCap) {
-                    finalDeptId = dismissedDept;
-                }
-
-                if (source === 'POACH') {
-                    candidate.deptId = finalDeptId;
-                    candidate.hiredTurn = this.turn;
-                    candidate.loyalty = randInt(68, 84);
-                    this.player.employees.push(candidate);
-                    ui.log(`🧲 引き抜き成功！「${candidate.name}」が${DEPT_MASTER[finalDeptId].name}（役職：${this.getRankLabel(candidate.rank)} / 月給 ${candidate.salary}万円）へ移籍入社しました！`, 'text-emerald-300 font-black');
-                    ui.updateAll();
-                } else {
-                    this.finalizeHire(candidate, finalDeptId, councilSummary);
-                }
-            }
-
-            cancelPendingHire() {
-                if (!this.pendingHire) return;
-                const { candidate, source, originalSalary, originalDeptId } = this.pendingHire;
-                if (source !== 'POACH') {
-                    this.recruitCandidates = this.recruitCandidates.filter(c => c.id !== candidate.id);
-                    this.rejectedCandidateIds.add(candidate.id);
-                } else {
-                    // 引き抜き見送り時は元の給与・部署へ戻して相手企業へ返却
-                    if (originalSalary) candidate.salary = originalSalary;
-                    if (originalDeptId) candidate.deptId = originalDeptId;
-                    candidate.rank = 'GENERAL';
-                    this.enemy.employees.push(candidate);
-                }
-                this.pendingHire = null;
-                ui.closeModal('dismissal-modal');
-                ui.log(`🚫 「${candidate.name}」の${source === 'POACH' ? '引き抜き移籍' : '雇用'}を見送りました。`, 'text-amber-300');
-                ui.updateAll();
-            }
-
-            // ==========================================
-            // 人事部新機能：愛社心向上（給料アップ・昇進）・他社愛社心低下・社員引き抜き
+            // 総務部・人事部機能：愛社心向上（給料アップ・昇進）・他社愛社心低下・社員引き抜き
             // ==========================================
             actionRaiseEmployeeSalary(empId) {
                 if (this.player.ap <= 0) return ui.log('⚠️ 行動力（AP）が不足しています。', 'text-amber-400');
@@ -2109,8 +1616,72 @@
                 const gain = randInt(16, 25);
                 emp.loyalty = Math.min(100, emp.loyalty + gain);
 
-                this.gainEmployeeExp('HR', 18, 'PLAYER');
-                ui.log(`💴 「${emp.name}」の月給を +${raiseAmount}万円アップ（月給 ${emp.salary}万円）し、愛社心が +${gain} 上昇しました（現在 ${emp.loyalty}%）！`, 'text-emerald-300 font-bold');
+                this.gainEmployeeExp('GENERAL', 18, 'PLAYER');
+                ui.log(`💴 [総務部施策]「${emp.name}」の月給を +${raiseAmount}万円アップ（月給 ${emp.salary}万円）し、愛社心が +${gain} 上昇しました（現在 ${emp.loyalty}%）！`, 'text-emerald-300 font-bold');
+                ui.renderHrLoyaltyModalBody();
+                ui.updateAll();
+            }
+
+            actionSabotageEnemyLoyaltyAll() {
+                if (this.player.ap <= 0) return ui.log('⚠️ 行動力（AP）が不足しています。', 'text-amber-400');
+                if (this.player.funds < 450) return ui.log('⚠️ 工作資金（450万円）が不足しています。', 'text-rose-400');
+                if (this.enemy.employees.length === 0) return ui.log('⚠️ 対象となる他社社員がいません。', 'text-amber-400');
+
+                this.player.ap -= 1;
+                this.player.funds -= 450;
+
+                const charmFactor = Math.max(0.6, this.player.charm / 55);
+                const genEmps = this.getDeptEmployees('GENERAL', 'PLAYER');
+                const leadBonus = genEmps.reduce((s, e) => s + this.getEffectiveStat(e, 'leadership'), 0) / 350;
+                const targetCount = Math.min(this.enemy.employees.length, Math.max(2, Math.round(this.enemy.employees.length * 0.6)));
+                const targets = shuffleArray(this.enemy.employees).slice(0, targetCount);
+
+                const affectedLogs = [];
+                const resignedNames = [];
+                targets.forEach(emp => {
+                    const drop = Math.max(8, Math.round(randInt(10, 18) * (charmFactor + leadBonus * 0.3)));
+                    emp.loyalty = Math.max(0, emp.loyalty - drop);
+                    affectedLogs.push(`${emp.name}(-${drop}→${emp.loyalty}%)`);
+                    if (emp.loyalty === 0) resignedNames.push(emp.name);
+                });
+
+                if (resignedNames.length > 0) {
+                    this.enemy.employees = this.enemy.employees.filter(e => e.loyalty > 0);
+                }
+
+                this.gainEmployeeExp('GENERAL', 22, 'PLAYER');
+                ui.log(`📉 [総務部工作] 他社全体へ愛社心低下工作を実施（自社魅力 ${this.player.charm}）：${affectedLogs.join('、')}`, 'text-amber-300 font-bold');
+                resignedNames.forEach(name => {
+                    ui.log(`🚪 ライバル社の「${name}」は愛社心が0になり、一身上の都合で自主退職しました！`, 'text-emerald-300 font-black');
+                });
+                ui.renderHrLoyaltyModalBody();
+                ui.updateAll();
+            }
+
+            actionSabotageEnemyLoyaltySingle(enemyEmpId) {
+                if (this.player.ap <= 0) return ui.log('⚠️ 行動力（AP）が不足しています。', 'text-amber-400');
+                if (this.player.funds < 350) return ui.log('⚠️ 工作資金（350万円）が不足しています。', 'text-rose-400');
+
+                const emp = this.enemy.employees.find(e => e.id === enemyEmpId);
+                if (!emp) return;
+
+                this.player.ap -= 1;
+                this.player.funds -= 350;
+
+                const charmFactor = Math.max(0.7, this.player.charm / 50);
+                const genEmps = this.getDeptEmployees('GENERAL', 'PLAYER');
+                const leadBonus = genEmps.reduce((s, e) => s + this.getEffectiveStat(e, 'leadership'), 0) / 300;
+                const drop = Math.max(16, Math.round(randInt(20, 30) * (charmFactor + leadBonus * 0.35)));
+                emp.loyalty = Math.max(0, emp.loyalty - drop);
+
+                this.gainEmployeeExp('GENERAL', 22, 'PLAYER');
+
+                if (emp.loyalty === 0) {
+                    this.enemy.employees = this.enemy.employees.filter(e => e.id !== enemyEmpId);
+                    ui.log(`📉🚪 [総務部工作] 「${emp.name}」への個人工作で愛社心が -${drop} 低下し0に到達！一身上の都合で自主退職しました！`, 'text-emerald-300 font-black');
+                } else {
+                    ui.log(`📉 [総務部工作] 「${emp.name}」への個人工作を実行（自社魅力 ${this.player.charm}）！愛社心が -${drop} 低下し ${emp.loyalty}% になりました！`, 'text-amber-300 font-bold');
+                }
                 ui.renderHrLoyaltyModalBody();
                 ui.updateAll();
             }
@@ -3049,9 +2620,16 @@
                                 <button onclick="game.actionExpandDept('${dept.id}')" ${!canExpand ? 'disabled' : ''} class="btn-game bg-sky-600 hover:bg-sky-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs">
                                     ➕ 定員増 (定員+1 / ${expandCost}万円 / AP1)${dLv >= game.player.corpLv ? ` [要企業Lv.${dLv + 1}]` : ''}
                                 </button>
+                                ${dept.id === 'GENERAL' ? `
+                                    <button onclick="ui.openHrLoyaltyModal('BOOST')" class="btn-game bg-pink-600 hover:bg-pink-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs">💖 愛社心向上</button>
+                                    <button onclick="ui.openHrLoyaltyModal('SABOTAGE')" class="btn-game bg-rose-600 hover:bg-rose-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs">📉 他社愛社心低下</button>
+                                ` : ''}
                                 ${dept.id === 'HR' ? `
                                     <button onclick="ui.openRecruitModal()" ${!game.hasAvailableRecruitCandidates() ? 'disabled' : ''} class="btn-game bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs">🤝 採用面接${game.hasAvailableRecruitCandidates() ? ` (${game.recruitCandidates.length}名)` : ' (開催期間外)'}</button>
-                                    <button onclick="ui.openOverseasModal()" class="btn-game bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs">✈️ 海外研修</button>
+                                    <button onclick="ui.openHrLoyaltyModal('POACH')" class="btn-game bg-purple-600 hover:bg-purple-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs">🧲 社員引き抜き</button>
+                                ` : ''}
+                                ${dept.id === 'RND' ? `
+                                    <button onclick="ui.openOverseasModal()" class="btn-game bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs">✈️ 職員海外研修</button>
                                 ` : ''}
                             </div>
                         `;
@@ -3061,13 +2639,14 @@
                         const maxInv = hex.propType.maxInvest;
                         const remInv = maxInv - (hex.investedAmount || 0);
                         const stepInv = Math.min(remInv, Math.max(150, Math.round(maxInv * 0.25)));
+                        const accMult = game.getAccountingInvestMultiplier();
 
                         el.innerHTML = `
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div>
                                     <span class="bg-blue-700 text-white text-[10px] font-black px-2 py-0.5 rounded">自社所有物件（取得後${elapsed}ターン経過）</span>
                                     <h3 class="text-sm font-black text-white mt-1">${hex.propType.icon} ${hex.propType.name}</h3>
-                                    <p class="text-[11px] text-slate-400">累積増資額：${(hex.investedAmount || 0).toLocaleString()}万円 ／ 規模上限：${maxInv.toLocaleString()}万円（自物件化12T後から増資可能）</p>
+                                    <p class="text-[11px] text-slate-400">累積増資額：${(hex.investedAmount || 0).toLocaleString()}万円 ／ 規模別上限：${maxInv.toLocaleString()}万円（経理部計算力効果：×${accMult.toFixed(2)}）</p>
                                 </div>
                                 <div class="text-right text-xs">
                                     <div>月次基本収益：<b class="text-emerald-400">+${hex.income}万円</b></div>
@@ -3077,9 +2656,9 @@
                             <div class="mt-2.5 flex flex-wrap items-center gap-2">
                                 ${remInv > 0 ? `
                                     <button onclick="game.actionInvestProperty('${hex.key}')" ${!canInvestTime || game.player.ap <= 0 || game.player.funds < stepInv ? 'disabled' : ''} class="btn-game bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3.5 py-1.5 rounded-xl text-xs">
-                                        💰 物件増資 (${stepInv}万円 / AP1) ${!canInvestTime ? `[自物件化後あと${12 - elapsed}Tで解禁]` : '[収益UP・耐久上限UP＆回復]'}
+                                        💰 経理部・物件増資 (${stepInv}万円 / AP1) ${!canInvestTime ? `[自物件化後あと${12 - elapsed}Tで解禁]` : `[効果×${accMult.toFixed(2)}・上限まで残${remInv.toLocaleString()}万]`}
                                     </button>
-                                ` : '<span class="text-xs text-amber-300 font-bold">✨ 増資上限到達済み</span>'}
+                                ` : '<span class="text-xs text-amber-300 font-bold">✨ 規模別増資上限到達済み</span>'}
                             </div>
                         `;
                     }
@@ -3197,7 +2776,7 @@
                         <!-- 2. 経理部 -->
                         <div class="bg-slate-800/80 border border-emerald-500/40 rounded-xl p-3">
                             <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
-                                <span class="font-black text-xs text-emerald-300">📊 経理部業務（資産運用・物件増資）</span>
+                                <span class="font-black text-xs text-emerald-300">📊 経理部業務（資産運用・物件増資[計算力効果×${game.getAccountingInvestMultiplier().toFixed(2)}]）</span>
                                 ${renderExpandBtn('ACCOUNT')}
                             </div>
                             <div class="flex flex-wrap gap-1.5">
@@ -3206,7 +2785,7 @@
                                 </button>
                                 ${selHex && selHex.owner === 'PLAYER' && selHex.type === 'PROPERTY' ? `
                                     <button onclick="game.actionInvestProperty('${selHex.key}')" ${selPropElapsed < 12 || selPropStepInv <= 0 || ap <= 0 || funds < selPropStepInv ? 'disabled' : ''} class="btn-game bg-teal-600 hover:bg-teal-500 text-white font-bold py-1.5 px-3 rounded-xl text-xs">
-                                        💰 「${selHex.propType.name}」へ増資 (${selPropStepInv > 0 ? `${selPropStepInv}万/AP1` : '上限済'})${selPropElapsed < 12 ? ` [自物件化後あと${12 - selPropElapsed}T]` : ''}
+                                        💰 「${selHex.propType.name}」へ増資 (${selPropStepInv > 0 ? `${selPropStepInv}万/AP1` : '上限済'}・上限${selHex.propType.maxInvest}万)${selPropElapsed < 12 ? ` [自物件化後あと${12 - selPropElapsed}T]` : ''}
                                     </button>
                                 ` : ''}
                             </div>
@@ -3215,7 +2794,7 @@
                         <!-- 3. 総務部 -->
                         <div class="bg-slate-800/80 border border-amber-500/40 rounded-xl p-3">
                             <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
-                                <span class="font-black text-xs text-amber-300">🏢 総務部業務（新部門稼働・定員拡張）</span>
+                                <span class="font-black text-xs text-amber-300">🏢 総務部業務（新部門稼働・愛社心向上・他社愛社心低下）</span>
                                 ${renderExpandBtn('GENERAL')}
                             </div>
                             <div class="flex flex-wrap gap-1.5">
@@ -3229,24 +2808,24 @@
                                         </button>
                                     `;
                                 }).join('')}
+                                <button onclick="ui.openHrLoyaltyModal('BOOST')" class="btn-game bg-pink-600 hover:bg-pink-500 text-white font-bold py-1.5 px-2.5 rounded-xl text-[11px]">
+                                    💖 愛社心向上（昇給・昇進）
+                                </button>
+                                <button onclick="ui.openHrLoyaltyModal('SABOTAGE')" class="btn-game bg-rose-600 hover:bg-rose-500 text-white font-bold py-1.5 px-2.5 rounded-xl text-[11px]">
+                                    📉 他社愛社心低下
+                                </button>
                             </div>
                         </div>
 
                         <!-- 4. 人事部 -->
                         <div class="bg-slate-800/80 border border-teal-500/40 rounded-xl p-3">
                             <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
-                                <span class="font-black text-xs text-teal-300">🤝 人事部業務（採用・愛社心管理・他社工作・引き抜き・海外研修）</span>
+                                <span class="font-black text-xs text-teal-300">🤝 人事部業務（採用面接・社員引き抜き・ヘッドハンティング・青田買い）</span>
                                 ${renderExpandBtn('HR')}
                             </div>
                             <div class="flex flex-wrap gap-1.5">
                                 <button onclick="ui.openRecruitModal()" ${!game.hasAvailableRecruitCandidates() ? 'disabled' : ''} class="btn-game bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-1.5 px-2.5 rounded-xl text-[11px]">
                                     ${game.hasAvailableRecruitCandidates() ? `🤝 採用面接・合議 (${game.recruitCandidates.length}名)` : '🤝 採用面接 (4/7/10/1月開催)'}
-                                </button>
-                                <button onclick="ui.openHrLoyaltyModal('BOOST')" class="btn-game bg-pink-600 hover:bg-pink-500 text-white font-bold py-1.5 px-2.5 rounded-xl text-[11px]">
-                                    💖 愛社心向上（昇給・昇進）
-                                </button>
-                                <button onclick="ui.openHrLoyaltyModal('SABOTAGE')" class="btn-game bg-rose-600 hover:bg-rose-500 text-white font-bold py-1.5 px-2.5 rounded-xl text-[11px]">
-                                    📉 他社愛社心低下
                                 </button>
                                 <button onclick="ui.openHrLoyaltyModal('POACH')" class="btn-game bg-purple-600 hover:bg-purple-500 text-white font-bold py-1.5 px-2.5 rounded-xl text-[11px]">
                                     🧲 社員引き抜き (${game.enemy.employees.filter(e => e.loyalty >= 1 && e.loyalty <= 40).length}名対象)
@@ -3256,9 +2835,6 @@
                                 </button>
                                 <button onclick="game.actionStudentAotagari()" ${(game.player.aotagariCooldown || 0) > 0 || !game.isAotagaiSeason() || ap <= 0 || funds < 350 ? 'disabled' : ''} class="btn-game bg-teal-600 hover:bg-teal-500 text-white font-bold py-1.5 px-2.5 rounded-xl text-[11px]">
                                     ${(game.player.aotagariCooldown || 0) > 0 ? `🎓 学生青田買い (あと${game.player.aotagariCooldown}T)` : (!game.isAotagaiSeason() ? '🎓 学生青田買い (10〜3月限定)' : '🎓 学生青田買い (350万/AP1)')}
-                                </button>
-                                <button onclick="ui.openOverseasModal()" ${ap <= 0 || funds < 400 ? 'disabled' : ''} class="btn-game bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-1.5 px-2.5 rounded-xl text-[11px]">
-                                    ✈️ 職員海外研修 (400万/AP1)
                                 </button>
                             </div>
                         </div>
@@ -3311,7 +2887,7 @@
                         <!-- 7. 研究開発部 -->
                         <div class="bg-slate-800/80 border border-purple-500/40 rounded-xl p-3">
                             <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
-                                <span class="font-black text-xs text-purple-300">🔬 研究開発部業務（新商品開発・全社スキル研修）</span>
+                                <span class="font-black text-xs text-purple-300">🔬 研究開発部業務（新商品開発・全社研修・職員海外研修）</span>
                                 <div class="flex items-center gap-1.5">
                                     ${renderExpandBtn('RND')}
                                     <span class="text-[10px] ${(game.player.deptLevels.RND || 0) > 0 ? 'text-emerald-400' : 'text-slate-500'}">${(game.player.deptLevels.RND || 0) > 0 ? '稼働中' : '未稼働(Lv.15〜)'}</span>
@@ -3323,6 +2899,9 @@
                                 </button>
                                 <button onclick="game.actionCompanyTraining()" ${(game.player.deptLevels.RND || 0) <= 0 || ap <= 0 || funds < 200 ? 'disabled' : ''} class="btn-game bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-1.5 px-3 rounded-xl text-xs">
                                     📚 全社スキルアップ研修 (200万円 / AP1)
+                                </button>
+                                <button onclick="ui.openOverseasModal()" ${(game.player.deptLevels.RND || 0) <= 0 || ap <= 0 || funds < 400 ? 'disabled' : ''} class="btn-game bg-sky-600 hover:bg-sky-500 text-white font-bold py-1.5 px-3 rounded-xl text-xs">
+                                    ✈️ 職員海外研修 (400万円 / AP1)
                                 </button>
                             </div>
                             ${game.player.products.length > 0 ? `
